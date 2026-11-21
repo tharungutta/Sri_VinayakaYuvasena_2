@@ -904,6 +904,53 @@
   </div>
 </div>
 
+<!-- Modal: Devotee Full Photo Showcase (VIP ID Pass Image Viewer) -->
+<div class="modal" id="devoteePhotoModal" onclick="if(event.target===this)closeDevoteePhotoModal()">
+  <div class="screenshot-card upgraded-screenshot-card" style="max-width:680px">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow" style="display:flex;align-items:center;gap:6px">
+          <span>🏛️</span>
+          <span>OFFICIAL DEVOTEE VIP PASS • FULL PORTRAIT</span>
+        </div>
+        <h2 id="devoteePhotoModalTitle" style="margin:4px 0 0;font-size:20px;font-weight:900">Devotee Portrait</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <a id="devoteePhotoDownloadBtn" href="#" download="devotee-portrait.jpg" class="btn-shot-action" title="Download original photo">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
+        <button class="close" onclick="closeDevoteePhotoModal()" aria-label="Close photo preview">✕</button>
+      </div>
+    </div>
+
+    <!-- High-Definition Image Display Container -->
+    <div class="screenshot-image-wrap upgraded-shot-wrap" style="min-height:300px;max-height:62vh;padding:20px;background:#0d0608 !important">
+      <img id="devoteePhotoModalImg" class="screenshot-image upgraded-shot-img" alt="Devotee VIP Photo" style="max-height:58vh;max-width:100%;object-fit:contain;box-shadow:0 12px 35px rgba(0,0,0,0.7);border:2px solid #d4af37;border-radius:14px">
+    </div>
+
+    <!-- Structured Devotee Information Strip -->
+    <div class="shot-info-strip">
+      <div class="shot-info-item">
+        <small>DEVOTEE</small>
+        <strong id="devoteePhotoMetaDevotee">Devotee</strong>
+      </div>
+      <div class="shot-info-item">
+        <small>VIP PASS ID</small>
+        <strong id="devoteePhotoMetaPass" style="color:#d4af37">Pass ID</strong>
+      </div>
+      <div class="shot-info-item">
+        <small>BLOOD GROUP</small>
+        <strong id="devoteePhotoMetaBlood">🩸 —</strong>
+      </div>
+      <div class="shot-info-item highlight">
+        <small>TOTAL CONTRIBUTED</small>
+        <strong id="devoteePhotoMetaTotal" class="accent">₹0</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: Official Digital Member ID Card (VIP Community Festival Pass Style) -->
 <div class="modal" id="digitalIdCardModal">
   <div class="modal-card digital-id-modal-card">
@@ -1195,19 +1242,86 @@ function getCurrentDevoteeEmail() {
 
 // Load live data from live-data.js cache immediately or localStorage
 const initialData=window.SVYS_INITIAL_DATA||{members:[],payments:[]};
-const cachedMembers = JSON.parse(localStorage.getItem('SVYS_CACHED_MEMBERS') || 'null');
-const cachedPayments = JSON.parse(localStorage.getItem('SVYS_CACHED_PAYMENTS') || 'null');
+let cachedMembers = null;
+let cachedPayments = null;
+let cachedExpenses = [];
+try {
+  const cm = localStorage.getItem('SVYS_CACHED_MEMBERS');
+  if (cm && cm !== 'undefined') cachedMembers = JSON.parse(cm);
+} catch(e){}
+try {
+  const cp = localStorage.getItem('SVYS_CACHED_PAYMENTS');
+  if (cp && cp !== 'undefined') cachedPayments = JSON.parse(cp);
+} catch(e){}
+try {
+  const ce = localStorage.getItem('SVYS_EXPENSES');
+  if (ce && ce !== 'undefined') cachedExpenses = JSON.parse(ce);
+} catch(e){}
+
+const initPayments = initialData.payments || [];
+const initMembers = initialData.members || [];
+let effectivePayments = (Array.isArray(cachedPayments) && cachedPayments.length >= initPayments.length) ? cachedPayments : initPayments;
+let effectiveMembers = (Array.isArray(cachedMembers) && cachedMembers.length >= initMembers.length) ? cachedMembers : initMembers;
 
 let state={
-  members: (Array.isArray(cachedMembers) && cachedMembers.length) ? cachedMembers : (initialData.members||[]),
-  payments: (Array.isArray(cachedPayments) && cachedPayments.length) ? cachedPayments : (initialData.payments||[]),
-  expenses: JSON.parse(localStorage.getItem('SVYS_EXPENSES')||'[]'),
-  idCards: JSON.parse(localStorage.getItem('SVYS_ALL_ID_CARDS')||'{}')
+  members: effectiveMembers,
+  payments: effectivePayments,
+  expenses: Array.isArray(cachedExpenses) ? cachedExpenses : (initialData.expenses || []),
+  idCards: (function(){
+    let base = {};
+    try {
+      const raw = localStorage.getItem('SVYS_ALL_ID_CARDS');
+      if (raw && raw !== 'undefined') base = JSON.parse(raw) || {};
+    } catch(e){}
+    try {
+      const rawMap = localStorage.getItem('SVYS_LOCAL_CARDS_MAP');
+      const localMap = (rawMap && rawMap !== 'undefined') ? (JSON.parse(rawMap) || {}) : {};
+      for (const k in localMap) {
+        const loc = localMap[k];
+        if (loc && loc.email) {
+          const em = loc.email.toLowerCase();
+          const existing = base[em];
+          if (!existing || (loc.updatedAt && (!existing.updatedAt || loc.updatedAt > existing.updatedAt)) || (loc.photo && !existing.photo)) {
+            base[em] = Object.assign({}, existing || {}, loc);
+          }
+        }
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        try {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('SVYS_CARD_')) {
+            const rawCard = localStorage.getItem(key);
+            if (rawCard && rawCard !== 'undefined') {
+              const card = JSON.parse(rawCard);
+              if (card && card.email) {
+                const em = card.email.toLowerCase();
+                const existing = base[em];
+                if (!existing || (card.updatedAt && (!existing.updatedAt || card.updatedAt > existing.updatedAt)) || (card.photo && !existing.photo)) {
+                  base[em] = Object.assign({}, existing || {}, card);
+                }
+              }
+            }
+          }
+        } catch(cardErr){}
+      }
+    } catch(e){}
+    return base;
+  })()
 };
 let currentExpenseFilter='all';
 window.isAdminLoggedIn=false;
 
-function apiUrl(){return String(CONFIG.APPS_SCRIPT_URL||'').trim()}
+function apiUrl(){
+  try {
+    if (window.SVYS_CONFIG && window.SVYS_CONFIG.APPS_SCRIPT_URL) {
+      return String(window.SVYS_CONFIG.APPS_SCRIPT_URL).trim();
+    }
+    if (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.APPS_SCRIPT_URL) {
+      return String(CONFIG.APPS_SCRIPT_URL).trim();
+    }
+  } catch(e){}
+  return "https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec";
+}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 function expectedYear(){return MONTHS.reduce((s,m)=>s+m[1],0)}
 function memberPayments(m){return state.payments.filter(p=>String(p.memberId)===String(m.id))}
@@ -1265,7 +1379,8 @@ async function triggerManualSync() {
 }
 
 async function loadData(){
-  if(!apiUrl()||apiUrl().includes('PASTE_YOUR')){
+  const url = apiUrl();
+  if(!url || url.includes('PASTE_YOUR')){
     updateSyncStatus('offline');
     render();
     return;
@@ -1273,8 +1388,8 @@ async function loadData(){
   try{
     updateSyncStatus('syncing');
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 16000);
-    const fetchUrl = apiUrl() + (apiUrl().includes('?') ? '&' : '?') + 't=' + Date.now();
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
+    const fetchUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
     const r = await fetch(fetchUrl, {
       method: 'GET',
       mode: 'cors',
@@ -1301,8 +1416,49 @@ async function loadData(){
         if(typeof renderSuggestionChat === 'function') renderSuggestionChat();
       }
       if(d.idCards && typeof d.idCards === 'object') {
-        state.idCards = d.idCards;
-        try { localStorage.setItem('SVYS_ALL_ID_CARDS', JSON.stringify(d.idCards)); } catch(e){}
+        const mergedCards = Object.assign({}, d.idCards);
+        try {
+          const rawMap = localStorage.getItem('SVYS_LOCAL_CARDS_MAP');
+          const localMap = (rawMap && rawMap !== 'undefined') ? (JSON.parse(rawMap) || {}) : {};
+          for (const k in localMap) {
+            const loc = localMap[k];
+            if (loc && loc.email) {
+              const em = loc.email.toLowerCase();
+              const remote = mergedCards[em];
+              if (!remote) {
+                mergedCards[em] = loc;
+              } else {
+                const locTime = Number(loc.updatedAt) || 0;
+                const remTime = Number(remote.updatedAt) || 0;
+                if (locTime >= remTime || (loc.photo && (!remote.photo || loc.photo !== remote.photo))) {
+                  mergedCards[em] = Object.assign({}, remote, loc);
+                }
+              }
+            }
+          }
+          for (let i = 0; i < localStorage.length; i++) {
+            try {
+              const key = localStorage.key(i);
+              if (key && key.startsWith('SVYS_CARD_')) {
+                const rawCard = localStorage.getItem(key);
+                if (rawCard && rawCard !== 'undefined') {
+                  const loc = JSON.parse(rawCard);
+                  if (loc && loc.email) {
+                    const em = loc.email.toLowerCase();
+                    const remote = mergedCards[em];
+                    const locTime = Number(loc.updatedAt) || 0;
+                    const remTime = remote ? (Number(remote.updatedAt) || 0) : 0;
+                    if (!remote || locTime >= remTime || (loc.photo && (!remote.photo || loc.photo !== remote.photo))) {
+                      mergedCards[em] = Object.assign({}, remote || {}, loc);
+                    }
+                  }
+                }
+              }
+            } catch(cardErr){}
+          }
+        } catch(e){}
+        state.idCards = mergedCards;
+        try { localStorage.setItem('SVYS_ALL_ID_CARDS', JSON.stringify(mergedCards)); } catch(e){}
         if(typeof updateSelfProfileIdBtn === 'function') updateSelfProfileIdBtn();
       }
       try {
@@ -1868,37 +2024,77 @@ function showMemberGreetingPopup(user){
   const rawFirst = fullName.split(' ')[0] || 'Devotee';
   const firstName = rawFirst.charAt(0).toUpperCase() + rawFirst.slice(1).toLowerCase();
 
-  const now = new Date();
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const activeMonth = monthNames[now.getMonth()] || 'November';
-  const monthDef = MONTHS.find(([name]) => name.toLowerCase() === activeMonth.toLowerCase()) || ['November', 200];
-  const minAmt = monthDef[1];
-
   const ps = m ? memberPayments(m) : [];
-  const paidCurrent = ps.filter(p => p.month.toLowerCase() === activeMonth.toLowerCase()).reduce((s, p) => s + Number(p.amount || 0), 0);
 
-  const badgeEl=document.getElementById('greetBadge');
-  const titleEl=document.getElementById('greetTitle');
-  const msgEl=document.getElementById('greetMessage');
-  const actBtn=document.getElementById('greetActionBtn');
+  // Calculate status for each month in the 12-month festival cycle based on actual Google Sheet records
+  const monthStatuses = MONTHS.map(([name, min], index) => {
+    const paid = ps.filter(p => p.month && p.month.toLowerCase() === name.toLowerCase()).reduce((s, p) => s + Number(p.amount || 0), 0);
+    return { name, min, paid, isCleared: paid >= min, index };
+  });
 
-  if(paidCurrent<minAmt){
-    const due=minAmt-paidCurrent;
-    badgeEl.className='toast-status-pill pending';
-    badgeEl.textContent=currentLang==='te'?'నవంబర్ బకాయి':'NOVEMBER PENDING';
-    titleEl.textContent=currentLang==='te'?`నమస్కారం ${firstName}, మీ ${activeMonth} చందా పెండింగ్‌లో ఉంది`:`Hii ${firstName}, your ${activeMonth} payment is pending`;
-    msgEl.innerHTML=currentLang==='te'?`మీ <b>${activeMonth}</b> చందా (<b>₹${due}</b> పెండింగ్) ఇంకా రికార్డ్ కాలేదు.<br><br>దయచేసి అధికారిక QR కోడ్ స్కాన్ చేసి చెల్లించండి మరియు రశీదును WhatsApp గ్రూప్‌లో పంపండి.`:`Your contribution for <b>${activeMonth}</b> (<b>₹${due}</b> pending) has not been recorded yet.<br><br>Scan the official QR code to complete payment and share your screenshot in the committee WhatsApp group.`;
-    actBtn.textContent=currentLang==='te'?`₹${due} QR ద్వారా చెల్లించండి →`:`Pay for ${activeMonth} via QR →`;
+  const completed = monthStatuses.filter(x => x.isCleared);
+  const pending = monthStatuses.filter(x => !x.isCleared);
+
+  const badgeEl = document.getElementById('greetBadge');
+  const titleEl = document.getElementById('greetTitle');
+  const msgEl = document.getElementById('greetMessage');
+  const actBtn = document.getElementById('greetActionBtn');
+
+  if (completed.length > 0 && pending.length > 0) {
+    // 1. Last completed payment on top, and next month payment down!
+    const lastPaid = completed[completed.length - 1];
+    const nextMonth = pending[0];
+    const nextDue = Math.max(0, nextMonth.min - nextMonth.paid);
+
+    badgeEl.className = 'toast-status-pill cleared';
+    badgeEl.textContent = currentLang === 'te' ? 'చెల్లింపు పూర్తయింది' : 'PAYMENT COMPLETED';
+    titleEl.textContent = currentLang === 'te' ? `నమస్కారం ${firstName}, ధన్యవాదాలు!` : `Hii ${firstName}, pay for the next month`;
+
+    msgEl.innerHTML = currentLang === 'te' ?
+      `మీరు <b>${lastPaid.name}</b> చందా <b>₹${lastPaid.paid}</b> విజయవంతంగా పూర్తి చేశారు! ధన్యవాదాలు 🙏<br><br>తదుపరి నెల (<b>${nextMonth.name} - ₹${nextDue}</b>) చందాను చెల్లించవచ్చు.` :
+      `You have already completed your <b>${lastPaid.name}</b> contribution of <b>₹${lastPaid.paid}</b>! Dhanyavadalu 🙏<br><br>You can now pay for the next month (<b>${nextMonth.name} - ₹${nextDue}</b>).`;
+
+    actBtn.textContent = currentLang === 'te' ? `తదుపరి నెల (${nextMonth.name}) చెల్లించండి →` : `Pay for ${nextMonth.name} via QR →`;
+    actBtn.onclick = function() {
+      if (typeof setUpiAmount === 'function') setUpiAmount(nextDue);
+      openUpiModal();
+      closeGreetingModal();
+    };
+  } else if (completed.length > 0 && pending.length === 0) {
+    // 2. All 12 months completed!
+    const lastPaid = completed[completed.length - 1];
+    badgeEl.className = 'toast-status-pill cleared';
+    badgeEl.textContent = currentLang === 'te' ? 'అన్ని చెల్లింపులు పూర్తయ్యాయి' : 'ALL PAYMENTS COMPLETED';
+    titleEl.textContent = currentLang === 'te' ? `నమస్కారం ${firstName}, ధన్యవాదాలు!` : `Hii ${firstName}, all contributions cleared!`;
+
+    msgEl.innerHTML = currentLang === 'te' ?
+      `మీరు <b>${lastPaid.name}</b> చందా <b>₹${lastPaid.paid}</b> పూర్తి చేశారు!<br><br>🎉 శ్రీ వినాయక యువసేన 2026–2027 ఉత్సవానికి సంబంధించిన అన్ని 12 నెలల చందాలు విజయవంతంగా పూర్తయ్యాయి!` :
+      `You have already completed your <b>${lastPaid.name}</b> contribution of <b>₹${lastPaid.paid}</b>! Dhanyavadalu 🙏<br><br>🎉 You have successfully completed all 12 festival contributions for the 2026–2027 Utsav!`;
+
+    actBtn.textContent = currentLang === 'te' ? 'నా VIP పాస్ చూడండి →' : 'View My VIP Pass →';
+    actBtn.onclick = function() {
+      closeGreetingModal();
+      openDigitalIdCardModal();
+    };
   } else {
-    const curIdx=MONTHS.findIndex(([name])=>name.toLowerCase()===activeMonth.toLowerCase());
-    const nextIdx=(curIdx>=0&&curIdx<MONTHS.length-1)?curIdx+1:0;
-    const [nextMonthName,nextMin]=MONTHS[nextIdx];
+    // 3. No months completed yet
+    const targetMonth = pending[0] || monthStatuses[0];
+    const due = Math.max(0, targetMonth.min - targetMonth.paid);
 
-    badgeEl.className='toast-status-pill cleared';
-    badgeEl.textContent=currentLang==='te'?'చెల్లింపు పూర్తయింది':'PAYMENT COMPLETED';
-    titleEl.textContent=currentLang==='te'?`నమస్కారం ${firstName}, ధన్యవాదాలు!`:`Hii ${firstName}, pay for the next month`;
-    msgEl.innerHTML=currentLang==='te'?`మీరు <b>${activeMonth}</b> చందా <b>₹${paidCurrent}</b> విజయవంతంగా పూర్తి చేశారు! ధన్యవాదాలు 🙏<br><br>తదుపరి నెల (<b>${nextMonthName}</b> - ₹${nextMin}) చందాను చెల్లించవచ్చు.`:`You have already completed your <b>${activeMonth}</b> contribution of <b>₹${paidCurrent}</b>! Dhanyavadalu 🙏<br><br>You can now pay for the next month (<b>${nextMonthName}</b> - ₹${nextMin}).`;
-    actBtn.textContent=currentLang==='te'?`తదుపరి నెల (${nextMonthName}) చెల్లించండి →`:`Pay for ${nextMonthName} via QR →`;
+    badgeEl.className = 'toast-status-pill pending';
+    badgeEl.textContent = currentLang === 'te' ? `${targetMonth.name} బకాయి` : `${targetMonth.name.toUpperCase()} PENDING`;
+    titleEl.textContent = currentLang === 'te' ? `నమస్కారం ${firstName}, మీ ${targetMonth.name} చందా పెండింగ్‌లో ఉంది` : `Hii ${firstName}, your ${targetMonth.name} payment is pending`;
+
+    msgEl.innerHTML = currentLang === 'te' ?
+      `మీ <b>${targetMonth.name}</b> చందా (<b>₹${due}</b> పెండింగ్) ఇంకా రికార్డ్ కాలేదు.<br><br>దయచేసి అధికారిక QR కోడ్ స్కాన్ చేసి చెల్లించండి మరియు రశీదును WhatsApp గ్రూప్‌లో పంపండి.` :
+      `Your contribution for <b>${targetMonth.name}</b> (<b>₹${due}</b> pending) has not been recorded yet.<br><br>Scan the official QR code to complete payment and share your screenshot in the committee WhatsApp group.`;
+
+    actBtn.textContent = currentLang === 'te' ? `₹${due} QR ద్వారా చెల్లించండి →` : `Pay for ${targetMonth.name} via QR →`;
+    actBtn.onclick = function() {
+      if (typeof setUpiAmount === 'function') setUpiAmount(due);
+      openUpiModal();
+      closeGreetingModal();
+    };
   }
 
   document.getElementById('memberGreetingModal').classList.add('open');
@@ -3143,6 +3339,20 @@ function initCommunityChat() {
   }
   updateUnreadBadges();
   startContinuousChatPolling();
+
+  // Automatically persist & restore alert notification state across app closes/restarts
+  if ('Notification' in window) {
+    if (Notification.permission === 'granted') {
+      try { localStorage.setItem('SVYS_NOTIF_ENABLED', 'true'); } catch(e){}
+      if (typeof updateChatNotifButtonUI === 'function') updateChatNotifButtonUI();
+      if (typeof subscribeDevicePushNotifications === 'function') subscribeDevicePushNotifications();
+    } else if (Notification.permission === 'default' && localStorage.getItem('SVYS_NOTIF_ENABLED') === 'true') {
+      Notification.requestPermission().then(() => {
+        if (typeof updateChatNotifButtonUI === 'function') updateChatNotifButtonUI();
+        if (typeof subscribeDevicePushNotifications === 'function') subscribeDevicePushNotifications();
+      });
+    }
+  }
 }
 
 function openGroupChatComingSoon() {
@@ -3192,22 +3402,22 @@ async function fetchLiveChatMessages() {
         });
 
         if (newFromOthers.length > 0) {
+          const latest = newFromOthers[newFromOthers.length - 1];
+          const title = newFromOthers.length === 1 
+            ? `💬 ${latest.sender} (SVYS Group)` 
+            : `💬 ${newFromOthers.length} new messages (SVYS Group)`;
+          const body = latest.text.length > 90 ? (latest.text.substring(0, 87) + '...') : latest.text;
+
+          // Always trigger notification (banner and drawer alert) even when inside group chat
+          triggerUniversalNotification(title, body, 'svys-chat');
+          try { playDevotionalChime(); } catch(e){}
+
           if (isChatOpen) {
             unreadChatCount = 0;
             updateUnreadBadges();
-            try { playDevotionalChime(); } catch(e){}
           } else {
             unreadChatCount += newFromOthers.length;
             updateUnreadBadges();
-
-            const latest = newFromOthers[newFromOthers.length - 1];
-            const title = newFromOthers.length === 1 
-              ? `💬 ${latest.sender} (SVYS Group)` 
-              : `💬 ${newFromOthers.length} new messages (SVYS Group)`;
-            const body = latest.text.length > 90 ? (latest.text.substring(0, 87) + '...') : latest.text;
-
-            triggerUniversalNotification(title, body, 'svys-chat');
-            try { playDevotionalChime(); } catch(e){}
           }
         }
 
@@ -3527,16 +3737,66 @@ async function toggleChatNotifications() {
   }
   try {
     const p = await Notification.requestPermission();
+    if (p === 'granted') {
+      try { localStorage.setItem('SVYS_NOTIF_ENABLED', 'true'); } catch(e){}
+      if (typeof subscribeDevicePushNotifications === 'function') subscribeDevicePushNotifications();
+    }
     if (typeof updateChatNotifButtonUI === 'function') updateChatNotifButtonUI();
     if (p === 'granted') {
-      showSystemNotification('🔔 SVYS Group Alerts Active', 'You will now receive message alerts directly in your phone notification drawer!', 'svys-chat');
-      alert('🔔 Notifications Enabled! You will receive instant alerts in your mobile notification drawer.');
+      showSystemNotification('🔔 SVYS Group Alerts Active', 'You will now receive message alerts directly in your phone notification drawer even when the app is closed!', 'svys-chat');
+      alert('🔔 Notifications Enabled! You will receive instant alerts in your mobile notification drawer even when the app is closed.');
     } else if (p === 'denied') {
+      try { localStorage.setItem('SVYS_NOTIF_ENABLED', 'false'); } catch(e){}
       alert('⚠️ Notifications are blocked in your browser. To get alerts in your notification drawer, tap the site settings / padlock icon in your browser address bar and set Notifications to Allow.');
     }
   } catch(e) {
     console.warn(e);
   }
+}
+
+async function subscribeDevicePushNotifications() {
+  if (!('serviceWorker' in navigator)) return null;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if ('periodicSync' in reg) {
+      try {
+        const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+        if (status.state === 'granted') {
+          await reg.periodicSync.register('svys-chat-check', { minInterval: 12 * 60 * 1000 });
+        }
+      } catch(e){}
+    }
+
+    if ('PushManager' in window) {
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true });
+        } catch(subErr){
+          console.info('Push subscription note:', subErr.message);
+        }
+      }
+      if (sub) {
+        const subStr = JSON.stringify(sub);
+        const lastSaved = localStorage.getItem('SVYS_PUSH_SUB_ENDPOINT');
+        if (lastSaved !== sub.endpoint) {
+          localStorage.setItem('SVYS_PUSH_SUB_ENDPOINT', sub.endpoint);
+          const email = (getCurrentDevoteeEmail() || '').trim().toLowerCase();
+          const name = getCurrentDevoteeName();
+          postAction({
+            action: 'savePushSubscription',
+            subscription: subStr,
+            email: email,
+            name: name
+          }).catch(err => console.warn('Push registration sync note:', err.message));
+        }
+        return sub;
+      }
+    }
+  } catch(err) {
+    console.warn('Push manager note:', err.message);
+  }
+  return null;
 }
 
 /* ============================================================
@@ -3750,9 +4010,23 @@ function getMemberIdCard(m) {
   const cleanName = String(m.name || '').trim().toLowerCase();
   const mEmail = String(m.email || '').trim().toLowerCase();
 
+  function pickLatestCard(c1, c2) {
+    if (!c1) return c2;
+    if (!c2) return c1;
+    const t1 = Number(c1.updatedAt) || 0;
+    const t2 = Number(c2.updatedAt) || 0;
+    if (t1 > t2) return Object.assign({}, c2, c1);
+    if (t2 > t1) return Object.assign({}, c1, c2);
+    if (c1.photo && !c2.photo) return c1;
+    if (c2.photo && !c1.photo) return c2;
+    return Object.assign({}, c1, c2);
+  }
+
+  let matched = null;
+
   // 1. Direct email match in state.idCards
   if (mEmail && state.idCards && state.idCards[mEmail] && state.idCards[mEmail].name) {
-    return state.idCards[mEmail];
+    matched = pickLatestCard(matched, state.idCards[mEmail]);
   }
 
   // 2. Scan all cards in state.idCards by 10-digit phone or name
@@ -3763,34 +4037,48 @@ function getMemberIdCard(m) {
         const cPhone = String(c.phone || '').replace(/\D/g, '').slice(-10);
         const cName = String(c.name || '').trim().toLowerCase();
         if ((cleanPhone && cPhone === cleanPhone) || (cleanName && cName === cleanName)) {
-          return c;
+          matched = pickLatestCard(matched, c);
         }
       }
     }
   }
 
-  // 3. Check current user's locally saved VIP pass
-  const curEmail = (getCurrentDevoteeEmail() || '').trim().toLowerCase();
-  if (curEmail) {
-    try {
+  // 3. Check local cards map and local storage by email / phone / name
+  try {
+    const localMap = JSON.parse(localStorage.getItem('SVYS_LOCAL_CARDS_MAP') || '{}');
+    for (const k in localMap) {
+      const loc = localMap[k];
+      if (loc && loc.name) {
+        const locEmail = String(loc.email || '').trim().toLowerCase();
+        const locPhone = String(loc.phone || '').replace(/\D/g, '').slice(-10);
+        const locName = String(loc.name || '').trim().toLowerCase();
+        if ((mEmail && locEmail === mEmail) || (cleanPhone && locPhone === cleanPhone) || (cleanName && locName === cleanName)) {
+          matched = pickLatestCard(matched, loc);
+        }
+      }
+    }
+    const curEmail = (getCurrentDevoteeEmail() || '').trim().toLowerCase();
+    if (curEmail) {
       const localCard = JSON.parse(localStorage.getItem('SVYS_CARD_' + curEmail) || 'null');
       if (localCard && localCard.name) {
         const lcPhone = String(localCard.phone || '').replace(/\D/g, '').slice(-10);
         const lcName = String(localCard.name || '').trim().toLowerCase();
         if ((cleanPhone && lcPhone === cleanPhone) || (cleanName && lcName === cleanName) || (mEmail && mEmail === curEmail)) {
-          return localCard;
+          matched = pickLatestCard(matched, localCard);
         }
       }
-    } catch(e){}
-  }
+    }
+  } catch(e){}
 
   // 4. Also check verified emails dictionary
   if (cleanPhone && SHEET_VERIFIED_EMAILS[cleanPhone] && state.idCards) {
     const vEmail = SHEET_VERIFIED_EMAILS[cleanPhone].toLowerCase();
-    if (state.idCards[vEmail] && state.idCards[vEmail].name) return state.idCards[vEmail];
+    if (state.idCards[vEmail] && state.idCards[vEmail].name) {
+      matched = pickLatestCard(matched, state.idCards[vEmail]);
+    }
   }
 
-  return null;
+  return matched;
 }
 
 function openContributorsModal() {
@@ -3879,7 +4167,7 @@ function renderSingleFaceCard(m, idCard, payments, activeMonth, minAmt) {
 
       <!-- Profile Identity Header (Square Photo Frame as seen on VIP ID Card) -->
       <div class="card-profile-header">
-        <div class="avatar-square-frame">
+        <div class="avatar-square-frame ${photo ? 'has-clickable-photo' : ''}" ${photo ? `onclick="openDevoteeFullPhoto('${String(memberId).replace(/'/g, "\\'")}')" title="Click to view full uncropped photo"` : ''}>
           ${photo ? `
             <img src="${photo}" class="avatar-photo" alt="${escapeHtml(name)}" loading="lazy">
             <div class="avatar-verified-strip">✓ VERIFIED</div>
@@ -4086,6 +4374,49 @@ function renderContributors() {
   }).join('');
 }
 
+function openDevoteeFullPhoto(memberId) {
+  const members = (state && Array.isArray(state.members)) ? state.members : [];
+  const m = members.find(x => String(x.id) === String(memberId));
+  if (!m) return;
+  const idCard = getMemberIdCard(m);
+  const photo = (idCard && idCard.photo) ? idCard.photo : null;
+  if (!photo) return;
+
+  const payments = (state && Array.isArray(state.payments)) ? state.payments : [];
+  const ps = payments.filter(p => String(p.memberId) === String(m.id));
+  const totalPaid = ps.reduce((s, p) => s + Number(p.amount || 0), 0);
+
+  const modal = document.getElementById('devoteePhotoModal');
+  const imgEl = document.getElementById('devoteePhotoModalImg');
+  const titleEl = document.getElementById('devoteePhotoModalTitle');
+  const dlBtn = document.getElementById('devoteePhotoDownloadBtn');
+  const metaDevotee = document.getElementById('devoteePhotoMetaDevotee');
+  const metaPass = document.getElementById('devoteePhotoMetaPass');
+  const metaBlood = document.getElementById('devoteePhotoMetaBlood');
+  const metaTotal = document.getElementById('devoteePhotoMetaTotal');
+
+  if (titleEl) titleEl.textContent = (m.name || 'Devotee') + ' • Devotee #' + m.id;
+  if (imgEl) {
+    imgEl.src = photo;
+    imgEl.alt = (m.name || 'Devotee') + ' Full VIP Portrait';
+  }
+  if (dlBtn) {
+    dlBtn.href = photo;
+    dlBtn.download = (m.name || 'devotee').replace(/\s+/g, '_') + '_VIP_Photo.jpg';
+  }
+  if (metaDevotee) metaDevotee.textContent = m.name || 'Devotee';
+  if (metaPass) metaPass.textContent = (idCard && idCard.idCode) ? idCard.idCode : 'Devotee #' + m.id;
+  if (metaBlood) metaBlood.textContent = (idCard && idCard.blood) ? '🩸 ' + idCard.blood : '—';
+  if (metaTotal) metaTotal.textContent = '₹' + totalPaid.toLocaleString('en-IN');
+
+  if (modal) modal.classList.add('open');
+}
+
+function closeDevoteePhotoModal() {
+  const modal = document.getElementById('devoteePhotoModal');
+  if (modal) modal.classList.remove('open');
+}
+
 /* ============================================================
    DIGITAL MEMBER ID CARD (ROYAL VIP DEVOTEE PASS)
    ============================================================ */
@@ -4094,17 +4425,62 @@ window.__tempIdCardPhoto = null;
 function getUserDigitalIdCard() {
   const email = (getCurrentDevoteeEmail() || '').trim().toLowerCase();
   if (!email) return null;
-  if (state.idCards && state.idCards[email] && state.idCards[email].name) {
-    return state.idCards[email];
-  }
+
+  let local = null;
   try {
-    const local = localStorage.getItem('SVYS_CARD_' + email);
-    if (local) {
-      const parsed = JSON.parse(local);
-      if (parsed && parsed.name) return parsed;
+    const raw = localStorage.getItem('SVYS_CARD_' + email);
+    if (raw) local = JSON.parse(raw);
+    if (!local) {
+      const map = JSON.parse(localStorage.getItem('SVYS_LOCAL_CARDS_MAP') || '{}');
+      if (map && map[email]) local = map[email];
     }
   } catch(e){}
-  return null;
+
+  const remote = (state.idCards && state.idCards[email] && state.idCards[email].name) ? state.idCards[email] : null;
+
+  if (local && remote) {
+    const locTime = Number(local.updatedAt) || 0;
+    const remTime = Number(remote.updatedAt) || 0;
+    if (locTime >= remTime || (local.photo && local.photo !== remote.photo)) {
+      return Object.assign({}, remote, local);
+    }
+    return Object.assign({}, local, remote);
+  }
+  return local || remote || null;
+}
+
+function compressIdPhoto(dataUrl, maxW, maxH, quality, callback) {
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+    callback(dataUrl);
+    return;
+  }
+  const img = new Image();
+  img.onload = function() {
+    let w = img.width;
+    let h = img.height;
+    if (w > maxW || h > maxH) {
+      const ratio = Math.min(maxW / w, maxH / h);
+      w = Math.round(w * ratio);
+      h = Math.round(h * ratio);
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    try {
+      const compressed = canvas.toDataURL('image/jpeg', quality);
+      callback(compressed);
+    } catch(err) {
+      callback(dataUrl);
+    }
+  };
+  img.onerror = function() {
+    callback(dataUrl);
+  };
+  img.src = dataUrl;
 }
 
 function openDigitalIdCardModal() {
@@ -4166,18 +4542,21 @@ function closeDigitalIdCardModal() {
 }
 
 function handlePhotoSelect(e) {
-  const file = e.target.files[0];
+  const file = e.target.files && e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(evt) {
-    window.__tempIdCardPhoto = evt.target.result;
-    const img = document.getElementById('idPhotoPreviewImg');
-    const placeholder = document.getElementById('idPhotoPlaceholder');
-    if (img) {
-      img.src = evt.target.result;
-      img.style.display = 'block';
-    }
-    if (placeholder) placeholder.style.display = 'none';
+    const rawDataUrl = evt.target.result;
+    compressIdPhoto(rawDataUrl, 420, 520, 0.78, function(compressed) {
+      window.__tempIdCardPhoto = compressed;
+      const img = document.getElementById('idPhotoPreviewImg');
+      const placeholder = document.getElementById('idPhotoPlaceholder');
+      if (img) {
+        img.src = compressed;
+        img.style.display = 'block';
+      }
+      if (placeholder) placeholder.style.display = 'none';
+    });
   };
   reader.readAsDataURL(file);
 }
@@ -4211,16 +4590,27 @@ async function generateCollegeIdCard() {
 
   const existing = getUserDigitalIdCard();
   const idCode = (existing && existing.idCode) || ('SVYS-2026-' + String(Math.floor(Math.random() * 900 + 100)));
+  const now = Date.now();
 
-  const cardData = { name, phone, blood, email, photo, idCode };
+  const cardData = { name, phone, blood, email, photo, idCode, updatedAt: now };
 
   // Save locally keyed to email
   try {
     localStorage.setItem('SVYS_CARD_' + email, JSON.stringify(cardData));
   } catch(e){}
 
+  // Save in local cards map
+  try {
+    const localMap = JSON.parse(localStorage.getItem('SVYS_LOCAL_CARDS_MAP') || '{}');
+    localMap[email] = cardData;
+    localStorage.setItem('SVYS_LOCAL_CARDS_MAP', JSON.stringify(localMap));
+  } catch(e){}
+
   if (!state.idCards) state.idCards = {};
   state.idCards[email] = cardData;
+  try {
+    localStorage.setItem('SVYS_ALL_ID_CARDS', JSON.stringify(state.idCards));
+  } catch(e){}
 
   showGeneratedIdCard(cardData);
   if (typeof updateSelfProfileIdBtn === 'function') updateSelfProfileIdBtn();
@@ -4235,7 +4625,8 @@ async function generateCollegeIdCard() {
       phone: phone,
       blood: blood,
       photo: photo,
-      idCode: idCode
+      idCode: idCode,
+      updatedAt: now
     });
     console.info('VIP Devotee Pass synced to Google Sheets for', email);
   } catch(err) {

@@ -4720,7 +4720,8 @@ body:not(.is-admin) .admin-only-action {
     height: 68vh !important;
     max-height: 68vh !important;
   }
-  .cid-vip-pass, .cid-smart-card { max-width: 360px !important; min-height: auto !important; padding: 12px 10px 10px !important; }
+  .cid-vip-pass, .cid-smart-card {
+    max-width: 360px !important;
     min-height: auto !important;
     padding: 12px 10px 10px !important;
   }
@@ -5169,7 +5170,7 @@ body:not(.is-admin) .admin-only-action {
 /* ============================================================
    CONTRIBUTORS & DEVOTEE FACE CARDS SHOWCASE (PREMIUM REDESIGN)
    ============================================================ */
-/* Statement, Proof, and Receipt modals display smoothly on top of Contributors modal */
+/* Statement, Proof, Receipt, and Devotee Full Photo modals display smoothly on top of Contributors modal */
 #memberModal.open {
   z-index: 1200 !important;
 }
@@ -5178,6 +5179,9 @@ body:not(.is-admin) .admin-only-action {
 }
 #contributorReceiptModal.open {
   z-index: 1400 !important;
+}
+#devoteePhotoModal.open {
+  z-index: 1500 !important;
 }
 
 .contributors-modal-card {
@@ -5614,6 +5618,17 @@ body:not(.is-admin) .admin-only-action {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+
+.avatar-square-frame.has-clickable-photo {
+  cursor: pointer !important;
+  transition: transform .22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow .22s ease, border-color .22s ease;
+}
+
+.avatar-square-frame.has-clickable-photo:hover {
+  transform: scale(1.05);
+  border-color: #ffd700 !important;
+  box-shadow: 0 8px 24px rgba(212, 175, 55, 0.45), 0 0 0 2px rgba(255, 215, 0, 0.4) !important;
 }
 
 .avatar-square-frame img.avatar-photo,

@@ -23,6 +23,7 @@ const SHEET_EXPENSES = 'Expenses';
 const SHEET_CHAT = 'Chat';
 const SHEET_SUGGESTIONS = 'Suggestions';
 const SHEET_ID_CARDS = 'ID_Cards';
+const SHEET_PUSH_SUBS = 'Push_Subscriptions';
 const DRIVE_ROOT = 'SRI VINAYAKA YUVA SENA';
 
 function setupSheets(){
@@ -41,6 +42,8 @@ function setupSheets(){
   if(s.getLastRow()===0)s.appendRow(['Suggestion ID','Sender','Sender Email','Suggestion Text','Time Str','Likes','Created At']);
   let ic=ss.getSheetByName(SHEET_ID_CARDS)||ss.insertSheet(SHEET_ID_CARDS);
   if(ic.getLastRow()===0)ic.appendRow(['Email','Name','Mobile No','Blood Group','Photo URL','Pass ID','Created At']);
+  let ps=ss.getSheetByName(SHEET_PUSH_SUBS)||ss.insertSheet(SHEET_PUSH_SUBS);
+  if(ps.getLastRow()===0)ps.appendRow(['Endpoint','Subscription JSON','Email','Name','Updated At']);
 }
 function doGet(){
   return jsonOut(getData_());
@@ -62,6 +65,7 @@ function doPost(e){
     if(body.action==='getSuggestions') return jsonOut(getSuggestions_());
     if(body.action==='saveIdCard') return jsonOut(saveIdCard_(body));
     if(body.action==='getIdCard') return jsonOut(getIdCard_(body));
+    if(body.action==='savePushSubscription') return jsonOut(savePushSubscription_(body));
     return jsonOut({ok:false,error:'Unknown action'});
   }catch(err){return jsonOut({ok:false,error:String(err.message||err)})}
 }
@@ -412,6 +416,14 @@ function sendChatMessage_(b){
   const isAnnounce=b.isAnnouncement?true:false;
   if(!text)throw new Error('Message text is required.');
   c.appendRow([id,sender,email,text,time,isAnnounce,new Date()]);
+
+  // Broadcast background push notification to all registered phones/devices
+  try {
+    broadcastPushNotification_(sender, text, email, isAnnounce);
+  } catch(pushErr) {
+    Logger.log('Push broadcast note: ' + pushErr.message);
+  }
+
   return {ok:true,message:{id,sender,email,text,time,isAnnouncement:isAnnounce}};
 }
 
@@ -514,7 +526,7 @@ function saveIdCard_(b){
   }else{
     ic.appendRow([email,name,phone,blood,photo,idCode,new Date()]);
   }
-  return {ok:true,card:{email,name,phone,blood,photo,idCode}};
+  return {ok:true,card:{email,name,phone,blood,photo,idCode,updatedAt:Date.now()}};
 }
 
 function getIdCard_(b){
@@ -535,7 +547,8 @@ function getIdCard_(b){
             phone:String(vals[i][2]||''),
             blood:String(vals[i][3]||'O+'),
             photo:String(vals[i][4]||''),
-            idCode:String(vals[i][5]||'')
+            idCode:String(vals[i][5]||''),
+            updatedAt: vals[i][6] ? new Date(vals[i][6]).getTime() : 0
           }
         };
       }
@@ -560,12 +573,96 @@ function getAllIdCards_(){
           phone:String(vals[i][2]||''),
           blood:String(vals[i][3]||'O+'),
           photo:String(vals[i][4]||''),
-          idCode:String(vals[i][5]||'')
+          idCode:String(vals[i][5]||''),
+          updatedAt: vals[i][6] ? new Date(vals[i][6]).getTime() : 0
         };
       }
     }
     return map;
   }catch(e){return {};}
+}
+
+function savePushSubscription_(b){
+  try{
+    const ss=SpreadsheetApp.getActiveSpreadsheet();
+    let ps=ss.getSheetByName(SHEET_PUSH_SUBS);
+    if(!ps){setupSheets();ps=ss.getSheetByName(SHEET_PUSH_SUBS);}
+    const subStr = String(b.subscription||'').trim();
+    if(!subStr) return {ok:false,error:'Subscription is required'};
+    let endpoint = '';
+    try {
+      const parsed = JSON.parse(subStr);
+      endpoint = parsed.endpoint || '';
+    } catch(e){
+      endpoint = subStr.slice(0, 80);
+    }
+    const email = String(b.email||'').trim().toLowerCase();
+    const name = String(b.name||'').trim();
+    const now = new Date();
+
+    const vals = ps.getDataRange().getValues();
+    let foundRow = -1;
+    for(let i=1;i<vals.length;i++){
+      if(String(vals[i][0]).trim() === endpoint || (email && String(vals[i][2]).trim().toLowerCase() === email)){
+        foundRow = i + 1;
+        break;
+      }
+    }
+    if(foundRow > 0){
+      ps.getRange(foundRow, 1).setValue(endpoint);
+      ps.getRange(foundRow, 2).setValue(subStr);
+      ps.getRange(foundRow, 3).setValue(email);
+      ps.getRange(foundRow, 4).setValue(name);
+      ps.getRange(foundRow, 5).setValue(now);
+    } else {
+      ps.appendRow([endpoint, subStr, email, name, now]);
+    }
+    return {ok:true};
+  }catch(e){
+    return {ok:false,error:e.message};
+  }
+}
+
+function broadcastPushNotification_(sender, text, senderEmail, isAnnounce){
+  try {
+    const ss=SpreadsheetApp.getActiveSpreadsheet();
+    const ps=ss.getSheetByName(SHEET_PUSH_SUBS);
+    if(!ps) return;
+    const vals = ps.getDataRange().getValues();
+    if(vals.length <= 1) return;
+
+    const title = isAnnounce ? '📢 Official SVYS Announcement' : '💬 ' + sender + ' (SVYS Group)';
+    const snippet = text.length > 90 ? (text.substring(0, 87) + '...') : text;
+    const cleanSenderEmail = String(senderEmail||'').trim().toLowerCase();
+
+    for(let i=1; i<vals.length; i++){
+      const subEndpoint = String(vals[i][0]||'').trim();
+      const targetEmail = String(vals[i][2]||'').trim().toLowerCase();
+      if(cleanSenderEmail && targetEmail && targetEmail === cleanSenderEmail) continue;
+
+      if(subEndpoint && subEndpoint.startsWith('https://')) {
+        try {
+          UrlFetchApp.fetch(subEndpoint, {
+            method: 'POST',
+            contentType: 'application/json',
+            payload: JSON.stringify({
+              title: title,
+              body: snippet,
+              icon: 'https://srivinayakayuvasena.vercel.app/assets/logo.png',
+              badge: 'https://srivinayakayuvasena.vercel.app/assets/logo.png',
+              tag: 'svys-chat',
+              data: { action: 'openChat', url: 'https://srivinayakayuvasena.vercel.app/?action=openChat' }
+            }),
+            muteHttpExceptions: true
+          });
+        } catch(subErr){
+          Logger.log('Push to endpoint note: ' + subErr.message);
+        }
+      }
+    }
+  } catch(e){
+    Logger.log('broadcastPushNotification_ error: ' + e.message);
+  }
 }
 
 // ==========================================================================

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svys-cache-v6';
+const CACHE_NAME = 'svys-cache-v7';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -83,9 +83,78 @@ self.addEventListener('fetch', event => {
   );
 });
 
+// Background Web Push Notification Listener (Triggers when app/browser is completely closed)
+self.addEventListener('push', event => {
+  let data = {};
+  if (event.data) {
+    try {
+      data = event.data.json();
+    } catch(e) {
+      data = {
+        title: 'Sri Vinayaka Yuvasena',
+        body: event.data.text()
+      };
+    }
+  }
+
+  const title = data.title || '💬 Sri Vinayaka Yuvasena';
+  const options = {
+    body: data.body || data.text || 'New message in Sri Vinayaka Yuvasena group chat',
+    icon: '/assets/logo.png',
+    badge: '/assets/logo.png',
+    vibrate: [250, 100, 250, 100, 250],
+    tag: data.tag || 'svys-chat',
+    renotify: true,
+    requireInteraction: true,
+    data: {
+      action: data.action || 'openChat',
+      url: data.url || '/?action=openChat'
+    }
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Periodic Background Sync (Wakes up service worker periodically on Android Chrome/PWA)
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'svys-chat-check') {
+    event.waitUntil(checkBackgroundChatUpdates());
+  }
+});
+
+async function checkBackgroundChatUpdates() {
+  try {
+    const res = await fetch('https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec?t=' + Date.now());
+    const data = await res.json();
+    if (data && Array.isArray(data.chatMessages) && data.chatMessages.length) {
+      const latest = data.chatMessages[data.chatMessages.length - 1];
+      const cache = await caches.open(CACHE_NAME);
+      const lastSeenRes = await cache.match('/last-seen-msg-id');
+      const lastSeen = lastSeenRes ? await lastSeenRes.text() : '';
+      if (latest && String(latest.id) !== lastSeen) {
+        await cache.put('/last-seen-msg-id', new Response(String(latest.id)));
+        const title = latest.isAnnouncement ? '📢 Official SVYS Announcement' : `💬 ${latest.sender} (SVYS Group)`;
+        const snippet = latest.text.length > 90 ? (latest.text.substring(0, 87) + '...') : latest.text;
+        await self.registration.showNotification(title, {
+          body: snippet,
+          icon: '/assets/logo.png',
+          badge: '/assets/logo.png',
+          vibrate: [250, 100, 250, 100, 250],
+          tag: 'svys-chat',
+          renotify: true,
+          requireInteraction: true,
+          data: { action: 'openChat', url: '/?action=openChat' }
+        });
+      }
+    }
+  } catch(e){}
+}
+
 // Push & Notification Click Listener (WhatsApp-style notification handling)
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/?action=openChat';
+
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
       for (const client of clientList) {
@@ -95,7 +164,7 @@ self.addEventListener('notificationclick', event => {
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow('/?action=openChat');
+        return clients.openWindow(targetUrl);
       }
     })
   );
