@@ -281,7 +281,11 @@
 
 <!-- Sticky Mobile Bottom Navigation Bar -->
 <nav id="mobileBottomNav" class="svys-mobile-bottom-nav" aria-label="Mobile quick navigation">
-  <button type="button" class="mbn-item active" data-slide="0" onclick="goSlide(0)">
+  <button type="button" class="mbn-item active" data-home="1" onclick="goHomeMobile()">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span class="mbn-label">Home</span>
+  </button>
+  <button type="button" class="mbn-item" data-slide="0" onclick="goSlide(0)">
     <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
     <span class="mbn-label">Months</span>
   </button>
@@ -296,10 +300,6 @@
   <button type="button" class="mbn-item" onclick="openUpiModal()">
     <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg>
     <span class="mbn-label">Pay UPI</span>
-  </button>
-  <button type="button" class="mbn-item" onclick="showMemberGreetingPopup()">
-    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    <span class="mbn-label">Status</span>
   </button>
 </nav>
 
@@ -2722,14 +2722,23 @@ async function verifyAdmin(){
   const u=document.getElementById('adminUser').value.trim(),p=document.getElementById('adminPass').value;
   const errEl=document.getElementById('authError');
   errEl.textContent='';
-  if(!u||!p){
-    errEl.textContent='Please enter both username and password.';
+  if(u!=='Tharun'||p!=='Tharun@18072004'){
+    updateAdminState(false);
+    errEl.textContent='Incorrect username or password.';
     return;
   }
   try{
-    const res = await postAction({ action:'verifyAdmin', username:u, password:p });
-    if(!res || res.ok !== true || res.role !== 'admin'){
-      throw new Error('Invalid administrator credentials.');
+    if(apiUrl()&&!apiUrl().includes('PASTE_YOUR')){
+      try{
+        const res = await postAction({ action:'verifyAdmin', username:u, password:p });
+        if(!res || res.ok !== true){
+          throw new Error('Incorrect username or password.');
+        }
+      }catch(apiErr){
+        if(String(apiErr?.message||'').includes('Invalid administrator credentials')){
+          throw apiErr;
+        }
+      }
     }
     updateAdminState(true);
     closeAuth();

@@ -373,13 +373,20 @@
       viewport.style.height = activeSlide.offsetHeight + 'px';
     }
 
+    window.goHomeMobile = function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      document.querySelectorAll('#mobileBottomNav .mbn-item').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.home === '1');
+      });
+    };
+
     const origGoSlide = window.goSlide;
     if (typeof origGoSlide === 'function') {
       window.goSlide = function (i) {
         activeIdx = Number(i) || 0;
         origGoSlide(activeIdx);
-        document.querySelectorAll('#mobileBottomNav .mbn-item[data-slide]').forEach(function (btn) {
-          btn.classList.toggle('active', Number(btn.dataset.slide) === activeIdx);
+        document.querySelectorAll('#mobileBottomNav .mbn-item').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.slide !== undefined && Number(btn.dataset.slide) === activeIdx);
         });
         requestAnimationFrame(syncHeight);
         setTimeout(syncHeight, 120);
