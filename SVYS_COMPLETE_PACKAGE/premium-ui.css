@@ -1363,17 +1363,7 @@
 
 @media (max-width: 900px) {
   .main {
-    padding-top: 74px !important;
     padding-bottom: 84px !important;
-  }
-  .topbar {
-    position: fixed !important;
-    top: 8px !important;
-    left: 10px !important;
-    right: 10px !important;
-    z-index: 52 !important;
-    backdrop-filter: blur(14px) saturate(160%) !important;
-    -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
   }
   .svys-mobile-bottom-nav {
     backdrop-filter: blur(14px) saturate(160%) !important;
@@ -1634,7 +1624,7 @@
 /* Global Mobile Overflow Prevention & Clickable Contacts */
 html,
 body {
-  overflow-x: clip;
+  overflow-x: hidden;
   max-width: 100%;
 }
 
