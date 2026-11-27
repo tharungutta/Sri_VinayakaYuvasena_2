@@ -295,7 +295,7 @@
      10. REACT BITS: Golden ClickSpark Burst
      ------------------------------------------------------------------------ */
   function initClickSpark() {
-    if (prefersReduced) return;
+    if (prefersReduced || window.innerWidth <= 768) return;
     document.addEventListener('click', function (e) {
       const trigger = e.target.closest('.svys-shimmer-btn, .btn-logo-action, .svys-audit-pill');
       if (!trigger) return;

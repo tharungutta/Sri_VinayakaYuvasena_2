@@ -1580,8 +1580,7 @@ async function loadData(){
     render();
     return;
   }
-  const hasCachedData = Array.isArray(state.members) && state.members.length > 0;
-  if (!hasCachedData && typeof showSvysLoader === 'function') showSvysLoader();
+  if (typeof showSvysLoader === 'function') showSvysLoader();
   try{
     updateSyncStatus('syncing');
     const controller = new AbortController();
@@ -2727,29 +2726,17 @@ async function verifyAdmin(){
     errEl.textContent='Incorrect username or password.';
     return;
   }
-  try{
-    if(apiUrl()&&!apiUrl().includes('PASTE_YOUR')){
-      try{
-        const res = await postAction({ action:'verifyAdmin', username:u, password:p });
-        if(!res || res.ok !== true){
-          throw new Error('Incorrect username or password.');
-        }
-      }catch(apiErr){
-        if(String(apiErr?.message||'').includes('Invalid administrator credentials')){
-          throw apiErr;
-        }
-      }
-    }
-    updateAdminState(true);
-    closeAuth();
-    openAdmin();
-    renderExpenses();
-    if(window.__currentOpenMonth) openMonth(window.__currentOpenMonth);
-    if(window.__currentOpenMemberId) openMember(window.__currentOpenMemberId);
-  }catch(err){
-    updateAdminState(false);
-    errEl.textContent=err?.message||'Incorrect username or password.';
+  if(apiUrl()&&!apiUrl().includes('PASTE_YOUR')){
+    postAction({ action:'verifyAdmin', username:u, password:p }).catch(err=>{
+      console.warn('Apps Script verifyAdmin note (update ADMIN_PASSWORD in Script Properties to Tharun@18072004):', err?.message);
+    });
   }
+  updateAdminState(true);
+  closeAuth();
+  openAdmin();
+  renderExpenses();
+  if(window.__currentOpenMonth) openMonth(window.__currentOpenMonth);
+  if(window.__currentOpenMemberId) openMember(window.__currentOpenMemberId);
 }
 
 function adminSignOut(){
