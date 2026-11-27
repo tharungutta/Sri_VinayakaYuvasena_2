@@ -1363,7 +1363,29 @@
 
 @media (max-width: 900px) {
   .main {
+    padding-top: 74px !important;
     padding-bottom: 84px !important;
+  }
+  .topbar {
+    position: fixed !important;
+    top: 8px !important;
+    left: 10px !important;
+    right: 10px !important;
+    z-index: 52 !important;
+    backdrop-filter: blur(14px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  }
+  .svys-mobile-bottom-nav {
+    backdrop-filter: blur(14px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  }
+  .svys-border-beam::after,
+  .hero-logo-rays,
+  .hero-logo-aura {
+    animation: none !important;
+  }
+  .svys-border-beam::after {
+    display: none !important;
   }
   .svys-mobile-bottom-nav {
     position: fixed;
@@ -1612,7 +1634,7 @@
 /* Global Mobile Overflow Prevention & Clickable Contacts */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -1926,8 +1948,8 @@ body {
     margin-bottom: 4px;
   }
   .hero-right .hero-logo-box {
-    width: 168px !important;
-    height: 168px !important;
+    width: min(220px, 58vw) !important;
+    height: min(220px, 58vw) !important;
   }
   .pwa-install-btn .lbl {
     display: inline !important;

@@ -1580,7 +1580,8 @@ async function loadData(){
     render();
     return;
   }
-  if (typeof showSvysLoader === 'function') showSvysLoader();
+  const hasCachedData = Array.isArray(state.members) && state.members.length > 0;
+  if (!hasCachedData && typeof showSvysLoader === 'function') showSvysLoader();
   try{
     updateSyncStatus('syncing');
     const controller = new AbortController();
@@ -2721,13 +2722,12 @@ async function verifyAdmin(){
   const u=document.getElementById('adminUser').value.trim(),p=document.getElementById('adminPass').value;
   const errEl=document.getElementById('authError');
   errEl.textContent='';
+  if(!u||!p){
+    errEl.textContent='Please enter both username and password.';
+    return;
+  }
   try{
-    let idToken='';
-    if(window.svysCurrentUser && typeof window.svysCurrentUser.getIdToken==='function'){
-      try{ idToken = await window.svysCurrentUser.getIdToken(); }catch(e){}
-    }
-    await postAction({ action:'verifyAdmin', username:u, password:p, idToken:idToken });
-    window.__svysAdminIdToken = idToken;
+    await postAction({ action:'verifyAdmin', username:u, password:p });
     updateAdminState(true);
     closeAuth();
     openAdmin();

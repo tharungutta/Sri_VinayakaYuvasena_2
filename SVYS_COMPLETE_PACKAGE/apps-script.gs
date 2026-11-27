@@ -94,7 +94,7 @@ function verifyFirebaseAdmin_(idToken){
 }
 
 function auth_(body){
-  if(body.idToken && verifyFirebaseAdmin_(body.idToken)) return;
+  if(body.useFirebaseAuth===true && body.idToken && verifyFirebaseAdmin_(body.idToken)) return;
   const props=PropertiesService.getScriptProperties();
   const expectedUser=props.getProperty('ADMIN_USERNAME')||'Tharun';
   const expectedPass=props.getProperty('ADMIN_PASSWORD')||'Tharun@18072004';

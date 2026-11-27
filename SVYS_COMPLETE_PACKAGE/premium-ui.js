@@ -57,7 +57,7 @@
      ------------------------------------------------------------------------ */
   function initHeroParticles() {
     const canvas = document.getElementById('heroParticlesCanvas');
-    if (!canvas || prefersReduced) return;
+    if (!canvas || prefersReduced || window.innerWidth <= 768) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
