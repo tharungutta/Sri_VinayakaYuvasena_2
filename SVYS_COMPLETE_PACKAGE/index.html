@@ -2727,7 +2727,10 @@ async function verifyAdmin(){
     return;
   }
   try{
-    await postAction({ action:'verifyAdmin', username:u, password:p });
+    const res = await postAction({ action:'verifyAdmin', username:u, password:p });
+    if(!res || res.ok !== true || res.role !== 'admin'){
+      throw new Error('Invalid administrator credentials.');
+    }
     updateAdminState(true);
     closeAuth();
     openAdmin();
@@ -2735,12 +2738,16 @@ async function verifyAdmin(){
     if(window.__currentOpenMonth) openMonth(window.__currentOpenMonth);
     if(window.__currentOpenMemberId) openMember(window.__currentOpenMemberId);
   }catch(err){
+    updateAdminState(false);
     errEl.textContent=err?.message||'Incorrect username or password.';
   }
 }
 
 function adminSignOut(){
   updateAdminState(false);
+  const uEl=document.getElementById('adminUser'),pEl=document.getElementById('adminPass');
+  if(uEl) uEl.value='';
+  if(pEl) pEl.value='';
   closeAdmin();
   renderExpenses();
   if(window.__currentOpenMonth) openMonth(window.__currentOpenMonth);
@@ -2757,6 +2764,10 @@ document.getElementById('adminPass').addEventListener('keydown',e=>{if(e.key==='
 document.getElementById('search').addEventListener('input',renderMembers);
 
 function openAdmin(){
+  if(!isUserAdmin()){
+    openAuth();
+    return;
+  }
   document.getElementById('adminModal').classList.add('open');
   document.getElementById('conDate').value=new Date().toISOString().slice(0,10);
   document.getElementById('expDate').value=new Date().toISOString().slice(0,10);
