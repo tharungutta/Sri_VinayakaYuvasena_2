@@ -53,6 +53,7 @@ function doPost(e){
     setupSheets();
     const body=JSON.parse(e.postData.contents||'{}');
     if(body.action==='logLogin') return jsonOut(logLogin_(body));
+    if(body.action==='verifyAdmin'){auth_(body);return jsonOut({ok:true,role:'admin'});}
     if(body.action==='getLoginActivity'){auth_(body);return jsonOut(getLoginActivity_());}
     if(body.action==='addContribution') return jsonOut(addContribution_(body));
     if(body.action==='addMember') return jsonOut(addMember_(body));
@@ -69,10 +70,37 @@ function doPost(e){
     return jsonOut({ok:false,error:'Unknown action'});
   }catch(err){return jsonOut({ok:false,error:String(err.message||err)})}
 }
+function verifyFirebaseAdmin_(idToken){
+  if(!idToken) return false;
+  const props=PropertiesService.getScriptProperties();
+  const allowRaw=props.getProperty('ADMIN_EMAILS')||'tharungutta123@gmail.com';
+  const allowList=allowRaw.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+  const apiKey=props.getProperty('FIREBASE_WEB_API_KEY')||'';
+  if(apiKey){
+    const res=UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(apiKey),{
+      method:'post',
+      contentType:'application/json',
+      payload:JSON.stringify({idToken:String(idToken)}),
+      muteHttpExceptions:true
+    });
+    if(res.getResponseCode()===200){
+      const data=JSON.parse(res.getContentText()||'{}');
+      const user=data.users&&data.users[0];
+      const email=user&&user.emailVerified&&String(user.email||'').toLowerCase();
+      if(email&&allowList.indexOf(email)!==-1) return true;
+    }
+  }
+  return false;
+}
+
 function auth_(body){
-  const expectedUser=PropertiesService.getScriptProperties().getProperty('ADMIN_USERNAME')||'Tharun';
-  const expectedPass=PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD')||'Tharun@18';
-  if(body.username!==expectedUser||body.password!==expectedPass)throw new Error('Invalid administrator credentials.');
+  if(body.idToken && verifyFirebaseAdmin_(body.idToken)) return;
+  const props=PropertiesService.getScriptProperties();
+  const expectedUser=props.getProperty('ADMIN_USERNAME')||'Tharun';
+  const expectedPass=props.getProperty('ADMIN_PASSWORD')||'Tharun@18072004';
+  if(!expectedUser||!expectedPass||body.username!==expectedUser||body.password!==expectedPass){
+    throw new Error('Invalid administrator credentials.');
+  }
 }
 function addMember_(b){
   auth_(b);

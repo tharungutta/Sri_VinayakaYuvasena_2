@@ -22,7 +22,7 @@ window.isSvysDownloadedApp = isDownloadedApp;
 
 function show(view){['login','signup','reset'].forEach(function(n){byId('svys'+n[0].toUpperCase()+n.slice(1)+'View').classList.toggle('active',n===view)});byId('authLoginTab').classList.toggle('active',view==='login');byId('authSignupTab').classList.toggle('active',view==='signup');byId('authLoginTab').style.display=view==='reset'?'none':'';byId('authSignupTab').style.display=view==='reset'?'none':''}
 window.svysShowAuth=show;
-window.svysTogglePassword=function(id,button){var f=byId(id);f.type=f.type==='password'?'text':'password';button.textContent=f.type==='password'?'◉':'◎'};
+window.svysTogglePassword=function(id,button){var f=byId(id);if(!f)return;var show=f.type==='password';f.type=show?'text':'password';if(button){button.textContent=show?'🙈':'👁';button.setAttribute('aria-label',show?'Hide password':'Show password');}};
 window.svysSignOut=async function(){
   try{
     var service=authService();

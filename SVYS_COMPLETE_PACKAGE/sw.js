@@ -1,14 +1,18 @@
-const CACHE_NAME = 'svys-cache-v7';
+const CACHE_NAME = 'svys-cache-v8';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/404.html',
   '/styles.css',
   '/auth.css',
+  '/premium-ui.css',
   '/dashboard.js',
   '/auth.js',
+  '/premium-ui.js',
   '/config.js',
   '/live-data.js',
   '/manifest.json',
+  '/assets/favicon.svg',
   '/assets/logo.png',
   '/assets/upi-qr.png',
   '/assets/qrcode.min.js'

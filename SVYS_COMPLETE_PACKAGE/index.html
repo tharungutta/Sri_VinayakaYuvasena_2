@@ -5,19 +5,31 @@
 <title>SRI VINAYAKA YUVASENA</title>
 <meta name="description" content="SRI VINAYAKA YUVASENA community savings tracker">
 <meta name="theme-color" content="#571B23">
-<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="alternate icon" type="image/png" href="assets/logo.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SVYS">
 <link rel="apple-touch-icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link id="mainStylesheet" rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="premium-ui.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body>
+<div id="svysScrollProgress" class="svys-scroll-progress" aria-hidden="true"></div>
+<div id="svysBouncingLoader" class="svys-bouncing-loader" role="status" aria-live="polite" aria-hidden="true">
+  <div class="svys-loader-card">
+    <div class="svys-loader-brand">SRI VINAYAKA YUVASENA</div>
+    <div class="svys-bouncing-dots" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="svys-loader-text" id="svysLoaderText" data-i18n="loaderSyncing">Syncing live Google Sheet…</div>
+  </div>
+</div>
 <div id="authGate" class="auth-gate">
 <div class="auth-bg" id="ganesha-login-bg" role="img" aria-label="Lord Ganesha idol"></div>
 <section class="auth-story"><div class="auth-brand"><span class="auth-elephant">🐘</span><div><b>SRI VINAYAKA YUVASENA</b><small>COMMUNITY SAVINGS</small></div></div><div class="auth-mantra">॥ Sri Vinayaka Prasanna ॥</div></section>
@@ -69,6 +81,7 @@
 <button class="nav-item" id="navContributors" onclick="openContributorsModal()"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navContributors">Contributors</span><span class="nav-soon-pill" id="navContribCount" style="font-size:10px;background:rgba(214,166,79,0.25);color:#d6a64f;padding:2px 7px;border-radius:10px;font-weight:800;margin-left:auto">👥 17</span></button>
 </nav>
 <div class="side-foot">
+<button class="nav-item" id="sideInstallBtn" onclick="installPwa()" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span data-i18n="installApp">Install App</span></button>
 <button class="nav-item" onclick="openUpiModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span data-i18n="navPay">Pay via UPI</span></button>
 <button class="nav-item" id="sideNavAdminBtn" onclick="handleAdminBtnClick()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="navAdmin" id="sideNavAdminLabel">Admin Center</span></button>
 <button class="nav-item signout-btn" id="sideAdminLogoutBtn" style="display:none" onclick="adminSignOut()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 8l4 4-4 4M20 12H9"/></svg><span>Sign Out Admin</span></button>
@@ -97,19 +110,34 @@
 </div>
 </div>
 </header>
-<section class="hero">
+<div id="svysOfflineBanner" class="svys-offline-banner" style="display:none" role="status">
+  <button type="button" class="svys-offline-pill" onclick="triggerManualSync()" aria-label="Retry syncing live data">
+    <span>📡</span>
+    <span id="svysOfflineText" data-i18n="offlineBanner">Showing cached data • Tap to retry</span>
+  </button>
+</div>
+<section class="hero svys-hero-premium" data-spotlight>
+<canvas id="heroParticlesCanvas" aria-hidden="true"></canvas>
+<div class="hero-spotlight-layer" aria-hidden="true"></div>
 <div class="hero-wrap">
 <div class="hero-left">
-<div class="eyebrow" data-i18n="heroEyebrow">Ganesh Chaturthi • Community Fund</div>
-<h1>SRI VINAYAKA YUVASENA</h1>
-<div class="hero-telugu" data-i18n="heroTelugu">Annual Ganesh Festival • 2026–2027</div>
+<div class="hero-eyebrow-line" data-i18n="heroEyebrow">ANNUAL GANESH MAHOTSAV • 2026–2027</div>
+<h1 class="svys-hero-title">
+  <span class="title-white" data-split-text>SRI VINAYAKA</span>
+  <span class="title-gold">YUVASENA</span>
+</h1>
+<div class="hero-meta-row">
+  <div class="hero-telugu" data-i18n="heroTelugu">Annual Ganesh Festival • 2026–2027</div>
+  <span class="hero-meta-sep">|</span>
+  <button type="button" class="hero-location-pill" onclick="openLocationMapModal()" title="View Roddam Kottala (Ramalayam) on Map">📍 Roddam Kottala</button>
+</div>
 <p data-i18n="heroDesc">Live community contribution tracker for SRI VINAYAKA YUVASENA. Displays all member contributions from the live Google Sheet and festival expenditure budget.</p>
 
 <!-- Option 3: Festival Live Countdown Timer Banner -->
-<div class="festival-countdown-card" id="festivalCountdownCard">
+<div class="festival-countdown-card svys-border-beam" id="festivalCountdownCard">
   <div class="countdown-header">
     <span class="countdown-badge">⏳ <span data-i18n="countdownBadge">UTSAV COUNTDOWN</span></span>
-    <span class="countdown-mantra">|| Vakratunda Mahakaya Suryakoti Samaprabha ||</span>
+    <span class="countdown-mantra svys-shiny-badge">|| Vakratunda Mahakaya Suryakoti Samaprabha ||</span>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
     <div>
@@ -128,44 +156,91 @@
   </div>
 </div>
 
-<div class="hero-actions" style="margin-top:16px">
-<button class="btn gold" onclick="goSlide(0)" data-i18n="btnMonthly">Monthly Collection →</button>
-<button class="btn ghost" onclick="goSlide(1)" data-i18n="btnMembers">Meet the Members</button>
-<button class="btn ghost" onclick="goSlide(2)" data-i18n="btnExpenses">Festival Expenses</button>
-<button class="btn soft" onclick="openUpiModal()" data-i18n="btnPayQr">⚡ Pay via UPI</button>
+<div class="hero-actions" style="margin-top:18px">
+<button class="btn gold svys-pill-btn svys-shimmer-btn" data-magnet onclick="goSlide(0)" data-i18n="btnMonthly">Monthly Collection →</button>
+<button class="btn soft svys-pill-btn svys-pill-ghost" data-magnet onclick="openUpiModal()" data-i18n="btnPayQr">⚡ Pay via UPI</button>
+<button class="btn ghost svys-pill-btn svys-pill-ghost" data-magnet onclick="goSlide(1)" data-i18n="btnMembers">Meet the Members</button>
+<button class="btn ghost svys-pill-btn svys-pill-ghost" data-magnet onclick="goSlide(2)" data-i18n="btnExpenses">Festival Expenses</button>
 </div>
 </div>
 <div class="hero-right">
-<div class="hero-logo-box">
-<img src="assets/logo.png" alt="Sri Vinayaka Yuvasena Official Logo" id="heroMainLogo">
-<div class="logo-flower-container" id="logoFlowerContainer"></div>
+<div class="hero-logo-stage">
+  <div class="hero-logo-aura" aria-hidden="true"></div>
+  <div class="hero-logo-rays" aria-hidden="true"></div>
+  <div class="hero-logo-orbit hero-logo-orbit-outer" aria-hidden="true">
+    <span class="orbit-bead"></span>
+    <span class="orbit-bead orbit-bead-2"></span>
+  </div>
+  <div class="hero-logo-orbit hero-logo-orbit-inner" aria-hidden="true">
+    <span class="orbit-bead"></span>
+  </div>
+  <div class="hero-logo-box" data-tilt>
+    <img src="assets/logo.png" alt="Sri Vinayaka Yuvasena Official Logo" id="heroMainLogo">
+    <div class="logo-flower-container" id="logoFlowerContainer"></div>
+  </div>
 </div>
 <div class="logo-mini-actions">
-  <button type="button" class="btn-logo-action" onclick="offerFlowerShower()" title="Offer Flower Shower">
+  <button type="button" class="btn-logo-action" data-magnet onclick="offerFlowerShower()" title="Offer Flower Shower">
     <span>🌸</span> <span data-i18n="offerFlowers">Offer Flowers</span>
   </button>
-  <button type="button" class="btn-logo-action" onclick="ringTempleBell()" title="Ring Sacred Bell">
+  <button type="button" class="btn-logo-action" data-magnet onclick="ringTempleBell()" title="Ring Sacred Bell">
     <span id="bellIcon" class="bell-icon">🔔</span> <span data-i18n="ringBell">Ring Bell</span>
   </button>
 </div>
 </div>
 </div>
 </section>
+
 <div class="stats">
-<div class="stat"><label data-i18n="statMembers">Total Members</label><strong id="totalMembers">0</strong><em data-i18n="statMembersHint">Live Sheet Members</em></div>
-<div class="stat"><label data-i18n="statCollected">Total Collected</label><strong id="totalCollected" class="accent">₹0</strong><em data-i18n="statCollectedHint">Recorded Payments</em></div>
-<div class="stat"><label data-i18n="statTarget">Yearly Minimum</label><strong id="yearTarget">₹0</strong><em data-i18n="statTargetHint">Target for group</em></div>
-<div class="stat"><label data-i18n="statExtra">Extra Collected</label><strong id="extra">₹0</strong><em data-i18n="statExtraHint">Above minimum</em></div>
-<div class="stat"><label data-i18n="statPct">Collection</label><strong id="collectionPct">0%</strong><em id="collectionHint" data-i18n="statPctHint">Against target</em></div>
+<div class="stat mp-reveal" data-spotlight data-reveal-delay="0ms"><label data-i18n="statMembers">Total Members</label><strong id="totalMembers">0</strong><em data-i18n="statMembersHint">Live Sheet Members</em></div>
+<div class="stat stat-featured svys-border-beam mp-reveal" data-spotlight data-reveal-delay="60ms"><label data-i18n="statCollected">Total Collected</label><strong id="totalCollected" class="accent">₹0</strong><em data-i18n="statCollectedHint">Recorded Payments</em></div>
+<div class="stat mp-reveal" data-spotlight data-reveal-delay="120ms"><label data-i18n="statTarget">Yearly Minimum</label><strong id="yearTarget">₹0</strong><em data-i18n="statTargetHint">Target for group</em></div>
+<div class="stat mp-reveal" data-spotlight data-reveal-delay="180ms"><label data-i18n="statExtra">Extra Collected</label><strong id="extra">₹0</strong><em data-i18n="statExtraHint">Above minimum</em></div>
+<div class="stat mp-reveal" data-spotlight data-reveal-delay="240ms"><label data-i18n="statPct">Collection</label><strong id="collectionPct">0%</strong><em id="collectionHint" data-i18n="statPctHint">Against target</em></div>
 </div>
-<div class="grid2"><div class="card"><h3 data-i18n="chartOverviewTitle">Monthly savings overview</h3><div class="sub" data-i18n="chartOverviewSub">Collected (colour) against expected (outline), October – September</div><div id="chartMonths"></div></div>
-<div class="card"><h3 data-i18n="chartProgressTitle">Collection progress</h3><div class="sub" data-i18n="chartProgressSub">Share of the yearly minimum collected</div><div class="donut-wrap" id="chartDonut"></div><div class="legend" id="donutLegend"></div></div></div>
-<div class="card" style="margin-top:14px"><h3 data-i18n="recentTitle">Recent payment activity</h3><div class="sub" data-i18n="recentSub">Latest recorded contributions from Google Sheet</div><div class="activity" id="recentActivity"><div class="empty">Loading payments from live database…</div></div></div>
+<div class="grid2"><div class="card mp-reveal" data-spotlight><h3 data-i18n="chartOverviewTitle">Monthly savings overview</h3><div class="sub" data-i18n="chartOverviewSub">Collected (colour) against expected (outline), October – September</div><div id="chartMonths"></div></div>
+<div class="card mp-reveal" data-spotlight data-reveal-delay="90ms"><h3 data-i18n="chartProgressTitle">Collection progress</h3><div class="sub" data-i18n="chartProgressSub">Share of the yearly minimum collected</div><div class="donut-wrap" id="chartDonut"></div><div class="legend" id="donutLegend"></div></div></div>
+<div class="card mp-reveal" data-spotlight style="margin-top:14px"><h3 data-i18n="recentTitle">Recent payment activity</h3><div class="sub" data-i18n="recentSub">Latest recorded contributions from Google Sheet</div><div class="activity" id="recentActivity"><div class="empty">Loading payments from live database…</div></div></div>
+
+<!-- 21st.dev + Aceternity Spotlight + Magic UI Border Beam: The Sacred Pathway to Utsav -->
+<section class="pathway-section mp-reveal" id="sacredPathwaySection" aria-labelledby="pathwayTitle">
+  <div class="pathway-head">
+    <div>
+      <div class="pathway-eyebrow" data-i18n="pathwayEyebrow">ANNUAL CELEBRATION ROADMAP</div>
+      <h2 class="pathway-title" id="pathwayTitle" data-split-text data-i18n="pathwayTitle">THE SACRED PATHWAY TO UTSAV</h2>
+    </div>
+    <p class="pathway-sub" data-i18n="pathwaySub">How our members save each month from October through September to fund our grand, debt-free Ganesh Mahotsav.</p>
+  </div>
+  <div class="pathway-grid">
+    <article class="pathway-card mp-reveal" data-spotlight data-tilt data-reveal-delay="0ms">
+      <div class="pathway-num">01</div>
+      <span class="pathway-phase-pill">PHASE 1 • OCT – DEC</span>
+      <h3>GROUNDWORK &amp; BOOKING</h3>
+      <div class="pathway-price"><b>₹200</b><span>/ month</span></div>
+      <p>Initial fund accumulation, selecting eco-friendly clay idol designs, and advance booking with sculptors.</p>
+    </article>
+    <article class="pathway-card mp-reveal" data-spotlight data-tilt data-reveal-delay="90ms">
+      <div class="pathway-num">02</div>
+      <span class="pathway-phase-pill">PHASE 2 • JAN – APR</span>
+      <h3>MID-YEAR MOMENTUM</h3>
+      <div class="pathway-price"><b>₹250</b><span>/ month</span></div>
+      <p>Arranging sound systems, temple illumination, decorative arches, and festival pandal fabricators.</p>
+    </article>
+    <article class="pathway-card svys-border-beam mp-reveal" data-spotlight data-tilt data-reveal-delay="180ms">
+      <div class="pathway-num">03</div>
+      <span class="pathway-phase-pill">PHASE 3 • MAY – SEP</span>
+      <h3>GRAND MAHOTSAV</h3>
+      <div class="pathway-price"><b>₹300</b><span>/ month</span></div>
+      <p>Daily Annadanam, sacred pooja samagri, grand laddu auction, traditional music, and divine immersion procession.</p>
+    </article>
+  </div>
+</section>
+
 <hr class="divider"><span class="slider-anchor"></span><span id="dot0" hidden></span><span id="dot1" hidden></span><span id="dot2" hidden></span>
 <div class="viewport"><div class="slides" id="slides">
 
 <!-- Slide 0: Monthly Collection -->
-<section class="slide"><div class="section"><div class="section-head"><div><h2>Monthly Collection</h2><p>October–September • click any month to view member records and payment proofs</p></div></div><div class="months" id="months"></div></div></section>
+<section class="slide"><div class="section"><div class="section-head"><div><h2>Monthly Collection</h2><p>October–September • click any month to view member records and payment proofs</p></div></div><div class="months" id="months"></div></div><footer class="svys-footer" data-svys-footer></footer></section>
 
 <!-- Slide 1: Members -->
 <section class="slide"><div class="section"><div class="section-head"><div><h2>Our Members</h2><p>Search by name or mobile number. Click any member to see their complete payment history.</p></div><input id="search" class="search" placeholder="Search name or mobile number…" aria-label="Search members"></div>
@@ -179,24 +254,132 @@
   <button type="button" class="mchip-btn" id="mchipPending" onclick="setMemberFilter('pending_current', this)">
     <span>⏳ Pending</span> <b class="chip-count" id="mchipCountPending">0</b>
   </button>
+  <select id="memberSortSelect" class="svys-sort-select" aria-label="Sort members" onchange="setMemberSort(this.value)">
+    <option value="default">Sort: Default</option>
+    <option value="highest">Highest Paid</option>
+    <option value="pending">Pending First</option>
+    <option value="az">A–Z</option>
+  </select>
 </div>
-<div class="members-wrap"><div><div class="member-grid" id="memberGrid"></div></div><aside class="side-card"><div class="eyebrow">GROUP SNAPSHOT</div><h3>Growing together.</h3><p>Live member list synced directly from Google Sheet. Admin adds new members when someone joins.</p><div class="mini-list"><div class="mini"><span>October–December</span><b>₹200 / month</b></div><div class="mini"><span>January–April</span><b>₹250 / month</b></div><div class="mini"><span>May–September</span><b>₹300 / month</b></div></div></aside></div></div></section>
+<div class="members-wrap"><div><div class="member-grid" id="memberGrid"></div></div><aside class="side-card" data-spotlight><div class="eyebrow">GROUP SNAPSHOT</div><h3>Growing together.</h3><p>Live member list synced directly from Google Sheet. Admin adds new members when someone joins.</p><div class="mini-list"><div class="mini"><span>October–December</span><b>₹200 / month</b></div><div class="mini"><span>January–April</span><b>₹250 / month</b></div><div class="mini"><span>May–September</span><b>₹300 / month</b></div></div></aside></div></div><footer class="svys-footer" data-svys-footer></footer></section>
 
 <!-- Slide 2: Festival Expenses -->
 <section class="slide"><div class="section"><div class="section-head"><div><h2>Festival Expenses & Budget</h2><p>Transparent tracking of all Ganesh Utsav expenditures, vendor payments, and receipts</p></div><button class="btn soft" onclick="exportFinancialReport()">📊 Export Statement</button></div>
 <div class="finance-banner">
-<div class="finance-box"><label>Total Inflow (Collections)</label><strong id="expTotalCollected">₹0</strong><em>From recorded contributions</em></div>
-<div class="finance-box"><label>Total Outflow (Expenses)</label><strong id="totalExpenses" style="color:var(--burg)">₹0</strong><em>Celebration expenditures</em></div>
-<div class="finance-box treasury"><label>Net Treasury Balance</label><strong id="netBalance">₹0</strong><em>Available committee balance</em></div>
+<div class="finance-box" data-spotlight><label>Total Inflow (Collections)</label><strong id="expTotalCollected">₹0</strong><em>From recorded contributions</em></div>
+<div class="finance-box" data-spotlight><label>Total Outflow (Expenses)</label><strong id="totalExpenses" style="color:var(--burg)">₹0</strong><em>Celebration expenditures</em></div>
+<div class="finance-box treasury svys-border-beam" data-spotlight><label>Net Treasury Balance</label><strong id="netBalance">₹0</strong><em>Available committee balance</em></div>
 </div>
 <div class="expense-cats" id="expenseCategoryGrid"></div>
 <div class="filter-chips" id="expenseFilterChips"></div>
 <div class="panel"><div class="modal-body" id="expenseRows" style="padding:12px 18px"></div></div>
-</div></section>
+</div><footer class="svys-footer" data-svys-footer></footer></section>
 
 
 </div></div>
-<div class="footer">SRI VINAYAKA YUVASENA • Payment screenshot is mandatory • Exported Excel includes each payment's screenshot link</div>
+</div>
+
+<!-- Sticky Mobile Bottom Navigation Bar -->
+<nav id="mobileBottomNav" class="svys-mobile-bottom-nav" aria-label="Mobile quick navigation">
+  <button type="button" class="mbn-item active" data-slide="0" onclick="goSlide(0)">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+    <span class="mbn-label">Months</span>
+  </button>
+  <button type="button" class="mbn-item" data-slide="1" onclick="goSlide(1)">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></svg>
+    <span class="mbn-label">Members</span>
+  </button>
+  <button type="button" class="mbn-item" data-slide="2" onclick="goSlide(2)">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 9.5H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H8"/></svg>
+    <span class="mbn-label">Expenses</span>
+  </button>
+  <button type="button" class="mbn-item" onclick="openUpiModal()">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg>
+    <span class="mbn-label">Pay UPI</span>
+  </button>
+  <button type="button" class="mbn-item" onclick="showMemberGreetingPopup()">
+    <svg class="mbn-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span class="mbn-label">Status</span>
+  </button>
+</nav>
+
+<!-- Reusable Footer Template (hydrated into every <footer data-svys-footer>) -->
+<template id="svysFooterTemplate">
+  <div class="svys-footer-grid">
+    <div>
+      <div class="svys-footer-brand-head">
+        <div class="svys-footer-logo"><img src="assets/logo.png" alt="Sri Vinayaka Yuvasena Logo"></div>
+        <div>
+          <b>SRI VINAYAKA YUVASENA</b>
+          <small>COMMUNITY SAVINGS &amp; UTSAV PORTAL</small>
+        </div>
+      </div>
+      <div class="svys-footer-mantra svys-shiny-badge">|| SRI VINAYAKA PRASANNA ||</div>
+      <p class="svys-footer-desc">Live community contribution tracker and transparent audit portal for the Annual Ganesh Festival celebrations.</p>
+    </div>
+
+    <div class="svys-footer-col svys-footer-col-nav">
+      <h4>QUICK NAVIGATION</h4>
+      <ul class="svys-footer-links">
+        <li><button type="button" onclick="goSlide(0)">📅 Monthly Collection</button></li>
+        <li><button type="button" onclick="goSlide(1)">👥 Members Directory</button></li>
+        <li><button type="button" onclick="goSlide(2)">💰 Festival Expenses</button></li>
+        <li><button type="button" onclick="showMemberGreetingPopup()">🔔 My Contribution Status</button></li>
+        <li><button type="button" onclick="openDigitalIdCardModal()">🪪 Digital Member ID Card</button></li>
+        <li><button type="button" onclick="openGroupChatModal()">💬 Devotee Group Chat</button></li>
+      </ul>
+    </div>
+
+    <div class="svys-footer-col svys-footer-col-seva">
+      <h4>DEVOTEE SEVA &amp; PAYMENT</h4>
+      <ul class="svys-footer-links">
+        <li><button type="button" onclick="openUpiModal()">⚡ Pay via UPI QR / Apps</button></li>
+        <li><button type="button" onclick="openContributorsModal()">👥 Top Contributors</button></li>
+        <li><button type="button" onclick="openSuggestionModal()">💡 Suggestion Box</button></li>
+        <li><button type="button" onclick="handleAdminBtnClick()">🛡️ Committee Admin Center</button></li>
+      </ul>
+    </div>
+
+    <div class="svys-footer-col svys-footer-col-contact">
+      <h4>COMMITTEE CONTACT</h4>
+      <div class="svys-footer-contact-item"><span>📍</span><button type="button" onclick="openLocationMapModal()" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">Sri Vinayaka Yuvasena, Roddam Kottala, Roddam, AP</button></div>
+      <div class="svys-footer-contact-item"><span>📞</span><a href="tel:+919392618109">+91 93926 18109</a></div>
+      <div class="svys-footer-contact-item"><span>✉️</span><a href="mailto:tharungutta123@gmail.com">tharungutta123@gmail.com</a></div>
+      <button type="button" class="svys-audit-pill" onclick="triggerManualSync()">✓ Verified Live Google Sheet Audit</button>
+    </div>
+  </div>
+  <div class="svys-footer-mobile-pills" aria-label="Mobile quick links">
+    <button type="button" onclick="openUpiModal()">⚡ Pay UPI</button>
+    <button type="button" onclick="showMemberGreetingPopup()">🔔 My Status</button>
+    <a href="tel:+919392618109">📞 Contact</a>
+    <button type="button" onclick="triggerManualSync()">✓ Live Sync</button>
+  </div>
+  <div class="svys-footer-bottom">
+    <div>🛡️ <strong>Mandatory Audit Rule:</strong> Payment screenshot is mandatory. Exported Excel &amp; PDF reports include verified transaction links.</div>
+    <div>© 2026–2027 <strong>Sri Vinayaka Yuvasena</strong>. All rights reserved. Together in Devotion, United in Savings.</div>
+  </div>
+</template>
+
+<!-- Modal: Location Map (Roddam Kottala Ramalayam) -->
+<div class="modal" id="locationMapModal" role="dialog" aria-modal="true" aria-labelledby="locMapTitle" onclick="if(event.target===this)closeLocationMapModal()">
+  <div class="modal-card" style="max-width:680px">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">FESTIVAL VENUE • GOOGLE MAPS</div>
+        <h2 id="locMapTitle" style="margin:4px 0 0">Roddam Kottala (Ramalayam)</h2>
+      </div>
+      <button class="close" onclick="closeLocationMapModal()" aria-label="Close map">✕</button>
+    </div>
+    <div class="modal-body" style="padding:16px 20px 20px">
+      <div style="border-radius:16px;overflow:hidden;border:1px solid rgba(214,166,79,0.35);background:#f8f1e5">
+        <iframe id="svysMapIframe" title="Roddam Kottala (Ramalayam) Map" data-src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1329.1921438406937!2d77.39787340642133!3d14.095732276978943!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb10f9f07ef4939%3A0xe0a7d220e77e1628!2sRODDAM%20KOTTALA%20(%20RAMALAYAM%20)!5e0!3m2!1sen!2sin!4v1795798848987!5m2!1sen!2sin" width="100%" height="360" style="border:0;display:block" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <span style="font-size:12.5px;color:var(--muted)">📍 Sri Vinayaka Yuvasena, Roddam Kottala, Roddam, AP</span>
+        <a class="btn gold svys-shimmer-btn" href="https://www.google.com/maps/search/?api=1&query=14.095732276978943,77.39787340642133" target="_blank" rel="noopener noreferrer">🗺️ Open in Google Maps →</a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- Modal: Month Details Breakdown -->
@@ -213,7 +396,8 @@
           <span id="mProgressChip" class="month-status-pill">Loading...</span>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="svys-share-month-btn admin-only-action" onclick="shareMonthSummaryWhatsApp()" title="Share monthly summary to WhatsApp">💬 Share Summary</button>
         <div id="monthAdminStatusBadge"></div>
         <button class="close" onclick="closeModal()" aria-label="Close month details">✕</button>
       </div>
@@ -464,11 +648,11 @@
 </div>
 
 <!-- Modal: Admin Auth -->
-<div class="modal" id="authModal"><div class="admin-card"><div class="eyebrow">ADMIN ACCESS</div><h3>🔐 Administrator</h3><p>Use administrator login to record a contribution, record an expense, add a member, or export reports.</p><label style="font-size:10px;font-weight:900">USERNAME</label><input id="adminUser" class="admin-input" autocomplete="username" placeholder="Username"><label style="font-size:10px;font-weight:900">PASSWORD</label><input id="adminPass" class="admin-input" type="password" autocomplete="current-password" placeholder="Password"><div id="authError" class="auth-error"></div><div class="auth-actions"><button class="btn soft" onclick="closeAuth()">Cancel</button><button class="btn gold" onclick="verifyAdmin()">Continue →</button></div><div class="lock-note">Public visitors view live data. Only authenticated admins enter or modify records.</div></div></div>
+<div class="modal" id="authModal"><div class="admin-card"><div class="eyebrow">ADMIN ACCESS</div><h3>🔐 Administrator</h3><p>Use administrator login to record a contribution, record an expense, add a member, or export reports.</p><label style="font-size:10px;font-weight:900">USERNAME</label><input id="adminUser" class="admin-input" autocomplete="username" placeholder="Username"><label style="font-size:10px;font-weight:900">PASSWORD</label><div class="svys-pass-wrap"><input id="adminPass" class="admin-input" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="svys-pass-eye" aria-label="Show or hide password" onclick="toggleAdminPassVisibility(this)">👁</button></div><div id="authError" class="auth-error"></div><div class="auth-actions"><button class="btn soft" onclick="closeAuth()">Cancel</button><button class="btn gold" onclick="verifyAdmin()">Continue →</button></div><div class="lock-note">Public visitors view live data. Only authenticated admins enter or modify records.</div></div></div>
 
 <!-- Modal: Admin Center -->
-<div class="modal" id="adminModal"><div class="modal-card"><div class="modal-head"><div><div class="eyebrow">Private controls</div><h2 style="margin:4px 0 0">Admin Center</h2></div><div style="display:flex;align-items:center;gap:8px"><button type="button" class="btn soft" style="font-size:12px;padding:6px 12px;color:var(--red);border-color:rgba(217,83,79,0.3)" onclick="adminSignOut()">🚪 Log Out Admin</button><button class="close" onclick="closeAdmin()">✕</button></div></div>
-<div class="admin-tabs">
+<div class="modal svys-admin-modal" id="adminModal"><div class="modal-card svys-border-beam" data-spotlight><div class="modal-head svys-admin-head"><div><div class="eyebrow">COMMITTEE CONTROLS • SECURE AUDIT</div><h2 style="margin:4px 0 0">Admin Center</h2></div><div style="display:flex;align-items:center;gap:8px"><button class="close" onclick="closeAdmin()">✕</button></div></div>
+<div class="admin-tabs svys-admin-tabs">
 <button class="admin-tab active" onclick="adminTab('contribution',this)">+ Contribution</button>
 <button class="admin-tab" onclick="adminTab('expense',this)">+ Expense</button>
 <button class="admin-tab" onclick="adminTab('member',this)">+ New Member</button>
@@ -477,11 +661,10 @@
 <button class="admin-tab" onclick="loadLoginActivity(this)">📜 Login Activity</button>
 <button class="admin-tab" onclick="exportExcel()">📊 Export Collections</button>
 <button class="admin-tab" onclick="exportFinancialReport()">📑 Export Full Statement</button>
-<button type="button" class="admin-tab" style="color:var(--red);font-weight:bold;margin-left:auto" onclick="adminSignOut()">🚪 Log Out Admin</button>
 </div>
 
 <!-- Admin Pane: Contribution -->
-<div id="paneContribution" class="admin-pane active"><div class="form-grid"><div class="field"><label>Member</label><select id="conMember" onchange="autoFillContributionEmail()"></select></div><div class="field"><label>Month</label><select id="conMonth"></select></div><div class="field"><label>Amount (₹)</label><input id="conAmount" type="number" min="1" placeholder="Example: 200"></div><div class="field"><label>Date</label><input id="conDate" type="date"></div><div class="field" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0">Contributor Email (For Automated E-Receipt PDF Delivery)</label><span id="conEmailSource" style="font-size:11px"></span></div><input id="conEmail" type="text" inputmode="email" name="svys_con_email_manual" placeholder="devotee@gmail.com" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="field" style="grid-column:1/-1"><label>Payment screenshot <b style="color:var(--red)">* mandatory</b></label><input id="conScreenshot" type="file" accept="image/*"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn primary" onclick="saveContribution()">Save Contribution</button></div></div>
+<div id="paneContribution" class="admin-pane active"><div class="form-grid"><div class="field"><label>Member</label><select id="conMember" onchange="autoFillContributionEmail()"></select></div><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px"><label style="margin:0">Month</label><span id="conMonthHint" style="font-size:11px"></span></div><select id="conMonth"></select></div><div class="field"><label>Amount (₹)</label><input id="conAmount" type="number" min="1" placeholder="Example: 200"></div><div class="field"><label>Date</label><input id="conDate" type="date"></div><div class="field" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0">Contributor Email (For Automated E-Receipt PDF Delivery)</label><span id="conEmailSource" style="font-size:11px"></span></div><input id="conEmail" type="text" inputmode="email" name="svys_con_email_manual" placeholder="devotee@gmail.com" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="field" style="grid-column:1/-1"><label>Payment screenshot <b style="color:var(--red)">* mandatory</b></label><input id="conScreenshot" type="file" accept="image/*"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn gold svys-shimmer-btn" onclick="saveContribution()">Save Contribution</button></div></div>
 
 <!-- Admin Pane: Expense -->
 <div id="paneExpense" class="admin-pane"><div class="form-grid">
@@ -491,10 +674,10 @@
 <div class="field"><label>Paid To / Vendor</label><input id="expPaidTo" placeholder="Example: Sri Murugan Sculptors"></div>
 <div class="field"><label>Date</label><input id="expDate" type="date"></div>
 <div class="field" style="grid-column:1/-1"><label>Bill / Receipt Photo (Optional)</label><input id="expReceipt" type="file" accept="image/*"></div>
-</div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn primary" onclick="saveExpense()">Save Expense</button></div></div>
+</div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn gold svys-shimmer-btn" onclick="saveExpense()">Save Expense</button></div></div>
 
 <!-- Admin Pane: Member -->
-<div id="paneMember" class="admin-pane"><div class="form-grid"><div class="field"><label>Member name</label><input id="newName" placeholder="Full name"></div><div class="field"><label>Mobile number</label><input id="newPhone" type="tel" placeholder="10-digit mobile number"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn primary" onclick="saveMember()">Add Member</button></div></div>
+<div id="paneMember" class="admin-pane"><div class="form-grid"><div class="field"><label>Member name</label><input id="newName" placeholder="Full name"></div><div class="field"><label>Mobile number</label><input id="newPhone" type="tel" placeholder="10-digit mobile number"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn gold svys-shimmer-btn" onclick="saveMember()">Add Member</button></div></div>
 
 <!-- Admin Pane: WhatsApp Reminders (Option 5) -->
 <div id="paneReminders" class="admin-pane">
@@ -1331,19 +1514,31 @@ let lastSyncTime = null;
 function updateSyncStatus(status) {
   const badge = document.getElementById('syncBadge');
   const txt = document.getElementById('syncText');
+  const offBanner = document.getElementById('svysOfflineBanner');
+  const offText = document.getElementById('svysOfflineText');
   if (!badge || !txt) return;
 
   if (status === 'syncing') {
     badge.classList.add('syncing');
     badge.classList.remove('offline');
     txt.textContent = currentLang === 'te' ? 'సింక్ అవుతోంది…' : 'Syncing…';
+    if (offBanner) offBanner.style.display = 'none';
   } else if (status === 'offline') {
     badge.classList.remove('syncing');
     badge.classList.add('offline');
     txt.textContent = currentLang === 'te' ? 'ఆఫ్‌లైన్ / కాష్' : 'Offline / Cached';
+    if (offBanner) {
+      offBanner.style.display = 'flex';
+      if (offText) {
+        const last = localStorage.getItem('SVYS_LAST_SYNC_TIME');
+        offText.textContent = (currentLang === 'te' ? 'కాష్ డేటా చూపిస్తోంది • మళ్లీ ప్రయత్నించండి' : 'Showing cached data • Tap to retry') + (last ? ' (' + last + ')' : '');
+      }
+    }
   } else {
     badge.classList.remove('syncing', 'offline');
     lastSyncTime = new Date();
+    try { localStorage.setItem('SVYS_LAST_SYNC_TIME', lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); } catch(e){}
+    if (offBanner) offBanner.style.display = 'none';
     formatSyncTime();
   }
 }
@@ -1385,6 +1580,7 @@ async function loadData(){
     render();
     return;
   }
+  if (typeof showSvysLoader === 'function') showSvysLoader();
   try{
     updateSyncStatus('syncing');
     const controller = new AbortController();
@@ -1477,6 +1673,8 @@ async function loadData(){
     console.warn('Live fetch note (using preloaded sheet data):', e.message);
     updateSyncStatus('offline');
     render();
+  } finally {
+    if (typeof hideSvysLoader === 'function') hideSvysLoader();
   }
 }
 window.svysLoadTrackerData=loadData;
@@ -1517,14 +1715,19 @@ function render(){
 }
 
 function renderMonths(){
+  const activeCalMonth = new Date().toLocaleString('en-US', { month: 'long' });
   document.getElementById('months').innerHTML=MONTHS.map(([name,min])=>{
     const rows=state.payments.filter(p=>p.month===name),
           total=rows.reduce((s,p)=>s+Number(p.amount||0),0),
           expected=state.members.length*min,
           paid=new Set(rows.map(p=>p.memberId)).size,
-          pct=expected?Math.min(100,total/expected*100):0;
-    return `<article class="month" onclick="openMonth('${name}')">
-      <div class="month-top"><span class="month-name">${name}</span><span class="pill">Min ${money(min)}</span></div>
+          pct=expected?Math.min(100,total/expected*100):0,
+          isActive=name===activeCalMonth;
+    return `<article class="month${isActive?' is-active-month svys-border-beam':''}" onclick="openMonth('${name}')">
+      <div class="month-top">
+        <span class="month-name">${name}${isActive?' <span class="svys-active-month-badge">ACTIVE</span>':''}</span>
+        <span class="pill">Min ${money(min)}</span>
+      </div>
       <div class="amount">${money(total)}</div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="month-foot"><span>${paid}/${state.members.length} paid</span><span>${pct.toFixed(0)}%</span></div>
@@ -1535,11 +1738,17 @@ function renderMonths(){
 function initials(n){return String(n).split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 
 window.currentMemberFilter = window.currentMemberFilter || 'all';
+window.currentMemberSort = window.currentMemberSort || 'default';
 
 function setMemberFilter(type, btn) {
   window.currentMemberFilter = type;
   document.querySelectorAll('#memberFilterChips .mchip-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  renderMembers();
+}
+
+function setMemberSort(sortType) {
+  window.currentMemberSort = sortType || 'default';
   renderMembers();
 }
 
@@ -1589,6 +1798,24 @@ function renderMembers(){
     });
   }
 
+  // Apply Sort Toggle
+  const sortMode = window.currentMemberSort || 'default';
+  if (sortMode === 'highest') {
+    list = list.slice().sort((a, b) => {
+      const ta = memberPayments(a).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const tb = memberPayments(b).reduce((s, p) => s + Number(p.amount || 0), 0);
+      return tb - ta;
+    });
+  } else if (sortMode === 'pending') {
+    list = list.slice().sort((a, b) => {
+      const ta = memberPayments(a).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const tb = memberPayments(b).reduce((s, p) => s + Number(p.amount || 0), 0);
+      return ta - tb;
+    });
+  } else if (sortMode === 'az') {
+    list = list.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+  }
+
   document.getElementById('memberGrid').innerHTML=list.map(m=>{
     const ps=memberPayments(m),
           total=ps.reduce((s,p)=>s+Number(p.amount||0),0),
@@ -1598,7 +1825,7 @@ function renderMembers(){
       <div class="avatar">${initials(m.name)}</div>
       <div class="member-main">
         <b>${escapeHtml(m.name)}</b>
-        <div class="phone">📱 ${escapeHtml(m.phone||'')}</div>
+        <div class="phone">${m.phone ? `<a class="svys-tel-link" href="tel:+91${escapeHtml(String(m.phone).replace(/\D/g,'').slice(-10))}" onclick="event.stopPropagation()">📱 ${escapeHtml(m.phone)}</a>` : '📱 —'}</div>
       </div>
       <div class="member-money">
         <b>${money(total)}</b>
@@ -1639,6 +1866,44 @@ function setMonthFilter(type, btn){
   document.querySelectorAll('.mfilter-pill').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   filterMonthModalRows();
+}
+
+function openLocationMapModal() {
+  const modal = document.getElementById('locationMapModal');
+  const frame = document.getElementById('svysMapIframe');
+  if (frame && !frame.getAttribute('src')) {
+    frame.setAttribute('src', frame.getAttribute('data-src'));
+  }
+  if (modal) modal.classList.add('open');
+}
+
+function closeLocationMapModal() {
+  const modal = document.getElementById('locationMapModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function shareMonthSummaryWhatsApp() {
+  const month = window.__currentOpenMonth;
+  if (!month) return;
+  const entry = MONTHS.find(x => x[0] === month);
+  const min = entry ? entry[1] : 200;
+  const rows = (state.members || []).map(m => {
+    const ps = (state.payments || []).filter(p => p.month === month && String(p.memberId) === String(m.id));
+    return ps.reduce((s, p) => s + Number(p.amount || 0), 0);
+  });
+  const totalMembers = rows.length;
+  const paidCount = rows.filter(amt => amt >= min).length;
+  const collected = rows.reduce((s, amt) => s + amt, 0);
+  const expected = totalMembers * min;
+  const pct = expected ? Math.round((collected / expected) * 100) : 0;
+
+  const msg = encodeURIComponent(
+    `🚩 *SRI VINAYAKA YUVASENA — ${month} Summary* 🚩\n\n` +
+    `✅ Paid: *${paidCount}/${totalMembers}* Members\n` +
+    `💰 Collected: *${money(collected)}* / ${money(expected)} (${pct}%)\n\n` +
+    `View live tracker: https://srivinayakayuvasena.vercel.app/`
+  );
+  window.open(`https://wa.me/?text=${msg}`, '_blank');
 }
 
 function openMonth(name){
@@ -1755,22 +2020,34 @@ function openMember(id){
   const m=state.members.find(x=>String(x.id)===String(id));
   if(!m)return;
   const ps=memberPayments(m),target=expectedYear(),total=ps.reduce((s,p)=>s+Number(p.amount||0),0);
+  const pct = target > 0 ? Math.min(100, Math.round((total / target) * 100)) : 0;
   document.getElementById('memberTitle').textContent=m.name;
   document.getElementById('pTotal').textContent=money(total);
   document.getElementById('pExpected').textContent=money(target);
-  document.getElementById('pExtra').textContent=total>=target?'+'+money(total-target):money(total-target);
+
+  const extraEl = document.getElementById('pExtra');
+  if (extraEl) {
+    if (total >= target) {
+      extraEl.textContent = '+' + money(total - target) + ' extra';
+      extraEl.style.color = '#14845d';
+    } else {
+      extraEl.textContent = money(target - total) + ' remaining';
+      extraEl.style.color = '#c55825';
+    }
+  }
   document.getElementById('pCount').textContent=ps.length;
-document.getElementById('pPhone').textContent=m.phone||'—';
+  const phoneEl = document.getElementById('pPhone');
+  if (phoneEl) {
+    const cleanP = String(m.phone || '').replace(/\D/g, '').slice(-10);
+    phoneEl.innerHTML = cleanP ? `<a class="svys-tel-link" href="tel:+91${escapeHtml(cleanP)}">${escapeHtml(m.phone)}</a>` : '—';
+  }
 
   const isAdmin = isUserAdmin();
 
   const adminBadgeEl = document.getElementById('monthAdminStatusBadge');
   if(adminBadgeEl){
     adminBadgeEl.innerHTML = isAdmin ? `
-      <span style="display:inline-flex;align-items:center;gap:6px">
-        <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
-        <button type="button" class="btn soft" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:rgba(217,83,79,0.3)" onclick="adminSignOut()">🚪 Logout</button>
-      </span>
+      <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
     ` : '';
   }
 
@@ -1780,18 +2057,47 @@ document.getElementById('pPhone').textContent=m.phone||'—';
       <button class="btn-wa" style="padding:10px 14px;border-radius:12px;font-size:12px" onclick="sendMemberSummary('${escapeHtml(m.id)}')"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path fill="currentColor" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c4.56 0 8.25 3.69 8.25 8.24 0 2.2-.86 4.28-2.42 5.83a8.196 8.196 0 0 1-5.83 2.41h-.01c-1.49 0-2.95-.39-4.23-1.15l-.3-.18-3.13.82.83-3.05-.2-.32a8.214 8.214 0 0 1-1.26-4.36c0-4.55 3.69-8.24 8.25-8.24m4.52 11.64c-.25-.13-1.48-.73-1.71-.81-.23-.08-.39-.13-.56.13-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.13-1.07-.39-2.03-1.25-.75-.67-1.26-1.5-1.41-1.75-.14-.25-.02-.39.11-.51.11-.11.25-.29.37-.44.13-.14.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.13.17 1.78 2.72 4.31 3.81.6.26 1.07.42 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.48-.61 1.69-1.19.21-.59.21-1.09.15-1.19-.06-.11-.23-.17-.48-.3"/></svg> Send WhatsApp Statement</button>
     ` : '';
     actionsEl.innerHTML=`
-      <button class="btn gold" onclick="openUpiModal()">⚡ Pay via UPI</button>
-      ${statementBtn}
+      <div class="svys-mp-progress-box">
+        <div class="svys-mp-progress-meta">
+          <span>Yearly Contribution Progress</span>
+          <b>${pct}% (${money(total)} / ${money(target)})</b>
+        </div>
+        <div class="svys-mp-progress-track"><div class="svys-mp-progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="svys-mp-action-btns">
+        <button class="btn gold svys-shimmer-btn" onclick="openUpiModal()">⚡ Pay via UPI</button>
+        ${statementBtn}
+      </div>
     `;
   }
 
   document.getElementById('profileRows').innerHTML=MONTHS.map(([month,min])=>{
-    const payment=ps.filter(p=>p.month===month).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0],
-          amt=payment?Number(payment.amount||0):0,
+    const monthPs=ps.filter(p=>p.month===month).sort((a,b)=>String(b.date).localeCompare(String(a.date))),
+          payment=monthPs[0],
+          amt=monthPs.reduce((s,p)=>s+Number(p.amount||0),0),
           st=amt>=min?'PAID':amt?'PARTIAL':'PENDING',
-          shot=payment?.screenshotUrl?`<button class="btn-proof-modern" style="padding:3px 8px;font-size:10px" onclick="viewScreenshot('${String(payment.id).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" style="width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> View Proof</button>`:'',
-          receiptBtn=(isAdmin && amt>0 && m.phone)?`<button class="btn-wa-receipt" style="padding:3px 7px;font-size:10px;margin-left:5px" onclick="openContributorReceipt('${escapeHtml(m.name)}','${escapeHtml(m.phone)}','${escapeHtml(month)}',${amt},'${escapeHtml(payment?.date||'')}')">🧾 Receipt</button>`:'';
-  return `<div class="month-row"><b>${month}</b><span>${amt?money(amt):'—'}</span><span>${amt?money(min)+' min':'Not paid'}</span><span class="status ${st.toLowerCase()}">${st}</span>${shot}${receiptBtn}</div>`
+          dateTxt=payment?.date?`Paid on ${escapeHtml(payment.date)}`:`Minimum: ${money(min)}`,
+          shortM=month.slice(0,3).toUpperCase(),
+          shot=payment?.screenshotUrl?`<button class="btn-proof-modern" onclick="viewScreenshot('${String(payment.id).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> View Proof</button>`:'',
+          receiptBtn=(isAdmin && amt>0 && m.phone)?`<button class="btn-wa-receipt" onclick="openContributorReceipt('${escapeHtml(m.name)}','${escapeHtml(m.phone)}','${escapeHtml(month)}',${amt},'${escapeHtml(payment?.date||'')}')">🧾 Receipt</button>`:'',
+          actionsHtml=(shot || receiptBtn)?`<div class="svys-ledger-actions">${shot}${receiptBtn}</div>`:'';
+  return `<div class="svys-ledger-item is-${st.toLowerCase()}">
+    <div class="svys-ledger-left">
+      <div class="svys-ledger-badge">${shortM}</div>
+      <div class="svys-ledger-info">
+        <b>${month}</b>
+        <small>${dateTxt}${payment?.note ? ' • ' + escapeHtml(payment.note) : ''}</small>
+      </div>
+    </div>
+    <div class="svys-ledger-right">
+      <div class="svys-ledger-money">
+        <b>${amt?money(amt):'—'}</b>
+        <small>of ${money(min)}</small>
+      </div>
+      <span class="status ${st.toLowerCase()}">${st === 'PAID' ? '✓ PAID' : st === 'PARTIAL' ? '◐ PARTIAL' : '⏳ PENDING'}</span>
+    </div>
+    ${actionsHtml}
+  </div>`;
   }).join('');
   document.getElementById('memberModal').classList.add('open');
 }
@@ -2098,9 +2404,14 @@ function showMemberGreetingPopup(user){
   }
 
   document.getElementById('memberGreetingModal').classList.add('open');
+  clearTimeout(window.__greetingAutoCloseTimer);
+  window.__greetingAutoCloseTimer = setTimeout(function() {
+    closeGreetingModal();
+  }, 10000);
 }
 
 function closeGreetingModal(){
+  clearTimeout(window.__greetingAutoCloseTimer);
   document.getElementById('memberGreetingModal').classList.remove('open');
 }
 
@@ -2349,24 +2660,16 @@ function updateAdminNavUI(){
   const adminBadgeEl = document.getElementById('monthAdminStatusBadge');
   if(adminBadgeEl){
     adminBadgeEl.innerHTML = isAdmin ? `
-      <span style="display:inline-flex;align-items:center;gap:6px">
-        <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
-        <button type="button" class="btn soft" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:rgba(217,83,79,0.3)" onclick="adminSignOut()">🚪 Logout</button>
-      </span>
+      <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
     ` : '';
   }
   const topWrap = document.getElementById('topAdminBtnWrap');
   if(topWrap){
     if(isAdmin){
-      topWrap.innerHTML = `
-        <button type="button" class="btn gold" onclick="openAdmin()" title="Open Admin Center" style="font-size:12px;padding:6px 11px;display:inline-flex;align-items:center;gap:5px">
-          <span>👁️</span> <span>Admin: Tharun</span>
-        </button>
-        <button type="button" class="btn soft" onclick="adminSignOut()" title="Log out of Admin mode" style="font-size:12px;padding:6px 9px;color:var(--red);border-color:rgba(217,83,79,0.3)">
-          <span>🚪 Logout</span>
-        </button>
-      `;
+      topWrap.innerHTML = '';
+      topWrap.style.display = 'none';
     } else {
+      topWrap.style.display = 'inline-flex';
       topWrap.innerHTML = `
         <button type="button" class="btn soft" onclick="handleAdminBtnClick()">
           <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -2403,17 +2706,36 @@ function closeAuth(){
   document.getElementById('authError').textContent='';
 }
 
-function verifyAdmin(){
+function toggleAdminPassVisibility(btn){
+  const input=document.getElementById('adminPass');
+  if(!input)return;
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  if(btn){
+    btn.textContent=show?'🙈':'👁';
+    btn.setAttribute('aria-label',show?'Hide password':'Show password');
+  }
+}
+
+async function verifyAdmin(){
   const u=document.getElementById('adminUser').value.trim(),p=document.getElementById('adminPass').value;
-  if(u==='Tharun'&&p==='Tharun@18'){
+  const errEl=document.getElementById('authError');
+  errEl.textContent='';
+  try{
+    let idToken='';
+    if(window.svysCurrentUser && typeof window.svysCurrentUser.getIdToken==='function'){
+      try{ idToken = await window.svysCurrentUser.getIdToken(); }catch(e){}
+    }
+    await postAction({ action:'verifyAdmin', username:u, password:p, idToken:idToken });
+    window.__svysAdminIdToken = idToken;
     updateAdminState(true);
     closeAuth();
     openAdmin();
     renderExpenses();
     if(window.__currentOpenMonth) openMonth(window.__currentOpenMonth);
     if(window.__currentOpenMemberId) openMember(window.__currentOpenMemberId);
-  }else {
-    document.getElementById('authError').textContent='Incorrect username or password.';
+  }catch(err){
+    errEl.textContent=err?.message||'Incorrect username or password.';
   }
 }
 
@@ -2536,8 +2858,8 @@ async function saveMember(){
   if(!name){alert('Enter the member name.');return}
   if(!/^\d{10}$/.test(phone)){alert('Enter a valid 10-digit mobile number.');return}
   try{
-    const u=document.getElementById('adminUser').value||'Tharun';
-    const p=document.getElementById('adminPass').value||'Tharun@18';
+    const u=document.getElementById('adminUser').value;
+    const p=document.getElementById('adminPass').value;
     const d=await postAction({action:'addMember',username:u,password:p,name,phone});
     state={members:d.members||state.members,payments:d.payments||state.payments,expenses:d.expenses||state.expenses};
     render();
@@ -2629,7 +2951,12 @@ const I18N = {
     step2: "Save a screenshot of the successful payment receipt showing the transaction ID.",
     step3: "Send the screenshot in the committee WhatsApp group or to Admin.",
     step4: "Admin will verify the screenshot and record it into the website.",
-    close: "Close"
+    close: "Close",
+    pathwayEyebrow: "ANNUAL CELEBRATION ROADMAP",
+    pathwayTitle: "THE SACRED PATHWAY TO UTSAV",
+    pathwaySub: "How our members save each month from October through September to fund our grand, debt-free Ganesh Mahotsav.",
+    loaderSyncing: "Syncing live Google Sheet…",
+    offlineBanner: "Showing cached data • Tap to retry"
   },
   te: {
     brandSubtitle: "చందాల ట్రాకర్",
@@ -2645,6 +2972,11 @@ const I18N = {
     myStatus: "నా వివరాలు",
     payQr: "UPI చెల్లింపు",
     admin: "అడ్మిన్",
+    pathwayEyebrow: "వార్షిక ఉత్సవ ప్రణాళిక",
+    pathwayTitle: "పవిత్ర ఉత్సవ మార్గం",
+    pathwaySub: "అక్టోబర్ నుండి సెప్టెంబర్ వరకు సభ్యులు ప్రతి నెలా పొదుపు చేసి ఘనమైన గణేష్ మహోత్సవాన్ని నిర్వహిస్తారు.",
+    loaderSyncing: "గూగుల్ షీట్ నుండి డేటా లోడ్ అవుతోంది…",
+    offlineBanner: "కాష్ డేటా చూపిస్తోంది • మళ్లీ ప్రయత్నించండి",
     heroEyebrow: "వినాయక చవితి • సామూహిక నిధి",
     heroTelugu: "శ్రీ వినాయక యువసేన",
     heroDesc: "శ్రీ వినాయక యువసేన లైవ్ చందాల ట్రాకర్. గూగుల్ షీట్ నుండి సభ్యుల నెలవారీ చందాలు మరియు ఉత్సవ ఖర్చుల సమగ్ర వివరాలు.",
@@ -3017,14 +3349,43 @@ function copyPendingGroupSummary() {
   }
 }
 
-/* Option 7: PWA Service Worker & Install Prompt */
+/* Option 7: PWA Service Worker & Update Prompt */
+function showSwUpdateToast() {
+  if (document.getElementById('svysUpdateToast')) return;
+  const bar = document.createElement('button');
+  bar.id = 'svysUpdateToast';
+  bar.type = 'button';
+  bar.className = 'svys-update-toast';
+  bar.innerHTML = '<span>✨ New update available</span><b>Tap to reload ↻</b>';
+  bar.onclick = function () { window.location.reload(); };
+  document.body.appendChild(bar);
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('sw.js', { scope: '/' }).then(reg => {
+      reg.addEventListener('updatefound', () => {
+        const nextWorker = reg.installing;
+        if (!nextWorker) return;
+        nextWorker.addEventListener('statechange', () => {
+          if (nextWorker.state === 'installed' && hadController) {
+            showSwUpdateToast();
+          }
+        });
+      });
       reg.update();
       console.info('SVYS ServiceWorker ready');
     }).catch(err => {
       console.warn('SVYS ServiceWorker note:', err);
+    });
+
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !refreshing) {
+        refreshing = true;
+        showSwUpdateToast();
+      }
     });
   });
 
@@ -3043,17 +3404,38 @@ if (window.location.search.includes('action=openChat')) {
 }
 
 let deferredPrompt = null;
+function isSvysAppInstalled() {
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (window.navigator && window.navigator.standalone === true) return true;
+    if (localStorage.getItem('SVYS_IS_DOWNLOADED_APP') === 'true') return true;
+  } catch (e) {}
+  return false;
+}
+
+function syncInstallButtonsVisibility() {
+  const installed = isSvysAppInstalled();
+  const isMobile = window.innerWidth <= 900;
+  const topBtn = document.getElementById('pwaInstallBtn');
+  const sideBtn = document.getElementById('sideInstallBtn');
+  if (topBtn) {
+    topBtn.style.display = (!installed && (deferredPrompt || isMobile)) ? 'inline-flex' : 'none';
+  }
+  if (sideBtn) {
+    sideBtn.style.display = (!installed && (deferredPrompt || isMobile)) ? 'flex' : 'none';
+  }
+}
+
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredPrompt = e;
-  const btn = document.getElementById('pwaInstallBtn');
-  if (btn) btn.style.display = 'inline-flex';
+  syncInstallButtonsVisibility();
 });
 
 window.addEventListener('appinstalled', () => {
   try { localStorage.setItem('SVYS_IS_DOWNLOADED_APP', 'true'); } catch(e){}
-  const btn = document.getElementById('pwaInstallBtn');
-  if (btn) btn.style.display = 'none';
+  deferredPrompt = null;
+  syncInstallButtonsVisibility();
   console.info('SVYS PWA installed successfully');
 });
 
@@ -3063,15 +3445,17 @@ function installPwa() {
     deferredPrompt.userChoice.then(choiceResult => {
       if (choiceResult.outcome === 'accepted') {
         try { localStorage.setItem('SVYS_IS_DOWNLOADED_APP', 'true'); } catch(e){}
-        const btn = document.getElementById('pwaInstallBtn');
-        if (btn) btn.style.display = 'none';
       }
       deferredPrompt = null;
+      syncInstallButtonsVisibility();
     });
   } else {
-  alert('To install the SVYS App on your phone:\n\n• On Android (Chrome): Tap the three dots (⋮) and select "Add to Home screen" or "Install app".\n• On iPhone (Safari): Tap the Share button (⎙) and select "Add to Home Screen".');
+    alert('To install the SVYS App on your phone:\n\n• On Android (Chrome): Tap the three dots (⋮) and select "Add to Home screen" or "Install app".\n• On iPhone (Safari): Tap the Share button (⎙) and select "Add to Home Screen".');
   }
 }
+
+window.addEventListener('resize', syncInstallButtonsVisibility, { passive: true });
+document.addEventListener('DOMContentLoaded', syncInstallButtonsVisibility);
 
 /* ============================================================
    USER PROFILE, STATEMENT & UNIVERSAL LOGOUT
@@ -3117,7 +3501,10 @@ function updateProfileCardUI(user) {
   const roleEl = document.getElementById('sideProfileRole');
   const roleTextEl = document.getElementById('sideProfileRoleText');
 
-  if (avatarEl) avatarEl.textContent = initialsText;
+  if (avatarEl) {
+    avatarEl.textContent = initialsText;
+    avatarEl.classList.remove('has-photo');
+  }
   if (nameEl) nameEl.textContent = name;
   if (emailEl) emailEl.textContent = email;
 
@@ -4613,6 +5000,7 @@ async function generateCollegeIdCard() {
   } catch(e){}
 
   showGeneratedIdCard(cardData);
+  if (typeof updateProfileCardUI === 'function') updateProfileCardUI();
   if (typeof updateSelfProfileIdBtn === 'function') updateSelfProfileIdBtn();
   if (typeof renderContributors === 'function') renderContributors();
 
@@ -5000,6 +5388,9 @@ function autoFillContributionEmail() {
   const m = (state.members || []).find(x => String(x.id) === String(mId));
   const emailInput = document.getElementById('conEmail');
   const sourceLabel = document.getElementById('conEmailSource');
+  const monthSelect = document.getElementById('conMonth');
+  const amountInput = document.getElementById('conAmount');
+  const monthHint = document.getElementById('conMonthHint');
   if (!emailInput) return;
 
   if (m) {
@@ -5016,10 +5407,54 @@ function autoFillContributionEmail() {
       emailInput.placeholder = 'No email in sheet (Type here manually if needed)';
       if (sourceLabel) sourceLabel.innerHTML = '<span style="color:#e67e22;font-weight:600">✏️ Not in sheet — Enter email manually</span>';
     }
+
+    // Block already-paid months and auto-select next unpaid month
+    if (monthSelect && typeof MONTHS !== 'undefined' && Array.isArray(MONTHS)) {
+      const memberPayments = (state.payments || []).filter(p => String(p.memberId) === String(m.id));
+      let nextEntry = null;
+      let remaining = 0;
+
+      Array.from(monthSelect.options).forEach(opt => {
+        const entry = MONTHS.find(x => x[0] === opt.value);
+        if (!entry) return;
+        const [mName, mMin] = entry;
+        const paidForMonth = memberPayments
+          .filter(p => p.month === mName)
+          .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+        if (paidForMonth >= mMin) {
+          opt.disabled = true;
+          opt.textContent = `${mName} • ₹${mMin} (✓ Paid)`;
+        } else {
+          opt.disabled = false;
+          opt.textContent = `${mName} • minimum ₹${mMin}`;
+          if (!nextEntry) {
+            nextEntry = [mName, mMin];
+            remaining = Math.max(0, mMin - paidForMonth);
+          }
+        }
+      });
+
+      if (nextEntry) {
+        monthSelect.value = nextEntry[0];
+        if (amountInput) amountInput.value = remaining || nextEntry[1];
+        if (monthHint) {
+          monthHint.innerHTML = `<span style="color:#14845d;font-weight:700">✓ Next due: ${escapeHtml(nextEntry[0])}</span>`;
+        }
+      } else {
+        const last = MONTHS[MONTHS.length - 1];
+        monthSelect.value = last[0];
+        if (amountInput) amountInput.value = last[1];
+        if (monthHint) {
+          monthHint.innerHTML = '<span style="color:#25d366;font-weight:700">🎉 All 12 months paid</span>';
+        }
+      }
+    }
   } else {
     emailInput.value = '';
     emailInput.placeholder = 'devotee@gmail.com';
     if (sourceLabel) sourceLabel.textContent = '';
+    if (monthHint) monthHint.textContent = '';
   }
 }
 
@@ -5177,4 +5612,5 @@ startCountdown();
 </script>
 <script src="dashboard.js"></script>
 <script src="auth.js"></script>
+<script src="premium-ui.js"></script>
 </body></html>
