@@ -96,8 +96,10 @@ function verifyFirebaseAdmin_(idToken){
 function auth_(body){
   if(body.useFirebaseAuth===true && body.idToken && verifyFirebaseAdmin_(body.idToken)) return;
   const props=PropertiesService.getScriptProperties();
-  const expectedUser=props.getProperty('ADMIN_USERNAME')||'Tharun';
-  const expectedPass=props.getProperty('ADMIN_PASSWORD')||'Tharun@18072004';
+  const propUser=props.getProperty('ADMIN_USERNAME');
+  const propPass=props.getProperty('ADMIN_PASSWORD');
+  const expectedUser=propUser||'Tharun';
+  const expectedPass=(propPass&&propPass!=='Tharun@18')?propPass:'Tharun@18072004';
   if(!expectedUser||!expectedPass||body.username!==expectedUser||body.password!==expectedPass){
     throw new Error('Invalid administrator credentials.');
   }
