@@ -74,7 +74,7 @@
 <!-- Option: Digital Member ID Card -->
 <button class="nav-item" id="navDigitalId" onclick="openDigitalIdCardModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M15 8h4M15 12h4M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3M15 16h4"/></svg><span data-i18n="navDigitalId">Digital ID Card</span><span class="nav-id-badge" id="navIdBadge" style="font-size:10px;background:#e89b35;color:#380d14;padding:2px 6px;border-radius:10px;font-weight:800;margin-left:auto">🪪 VIP</span></button>
 <!-- Option: Photo Gallery -->
-<button class="nav-item" id="navGallery" onclick="openGalleryModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span data-i18n="navGallery">Photo Gallery</span><span class="nav-soon-pill" style="font-size:10px;background:rgba(214,166,79,0.25);color:#f4cf7a;padding:2px 7px;border-radius:10px;font-weight:800;margin-left:auto">📸 Live</span></button>
+<button class="nav-item" id="navGallery" onclick="openGalleryComingSoon()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span data-i18n="navGallery">Photo Gallery</span><span class="nav-soon-pill" style="font-size:10px;background:rgba(214,166,79,0.25);color:#f4cf7a;padding:2px 7px;border-radius:10px;font-weight:800;margin-left:auto">Coming Soon</span></button>
 <!-- Option: Suggestion Box -->
 <button class="nav-item" id="navSuggestions" onclick="openSuggestionModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="12" y1="7" x2="12" y2="13"/></svg><span data-i18n="navSuggestions">Suggestion Box</span></button>
 <!-- Option: Contributors (Face Cards & Devotee Profiles) -->
@@ -950,47 +950,21 @@
   </div>
 </div>
 
-<!-- Modal: Year-Wise Google Drive Photo Gallery -->
+<!-- Modal: Photo Gallery (Coming Soon) -->
 <div class="modal" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle" onclick="if(event.target===this)closeGalleryModal()">
-  <div class="modal-card svys-gallery-modal-card">
+  <div class="modal-card svys-gallery-modal-card" style="max-width:520px !important">
     <div class="modal-head svys-admin-head">
       <div>
-        <div class="eyebrow">FESTIVAL CELEBRATIONS • GOOGLE DRIVE</div>
+        <div class="eyebrow">FESTIVAL CELEBRATIONS</div>
         <h2 id="galleryModalTitle" style="margin:2px 0 0;font-size:20px">📸 Utsav Photo Gallery</h2>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn gold" id="galleryUploadToggleBtn" onclick="toggleGalleryUploadBox()" style="font-size:12px;padding:6px 12px">📤 Add Photo / Video</button>
-        <button type="button" class="btn soft" id="gallerySlideshowBtn" onclick="toggleGallerySlideshow()" style="font-size:12px;padding:6px 12px">▶ Slideshow</button>
-        <button type="button" class="btn soft" onclick="loadDriveGallery(true)" style="font-size:12px;padding:6px 10px" title="Refresh Drive folders">↻</button>
-        <button class="close" onclick="closeGalleryModal()" aria-label="Close photo gallery">✕</button>
-      </div>
+      <button class="close" onclick="closeGalleryModal()" aria-label="Close photo gallery">✕</button>
     </div>
-    <div class="svys-gallery-body">
-      <div id="galleryUploadBox" class="svys-gallery-upload-box" style="display:none">
-        <div class="svys-gallery-upload-row">
-          <div class="field" style="min-width:130px;flex:0 0 auto">
-            <label for="galleryUploadYear">Year Album</label>
-            <select id="galleryUploadYear"></select>
-          </div>
-          <div class="field" style="flex:1;min-width:180px">
-            <label for="galleryUploadFiles">Choose Photos or Videos (up to 25 MB each)</label>
-            <input id="galleryUploadFiles" type="file" accept="image/*,video/*" multiple>
-          </div>
-          <button type="button" class="btn gold svys-shimmer-btn" onclick="uploadGalleryMediaFiles()" style="align-self:flex-end;padding:9px 16px">📤 Upload</button>
-        </div>
-        <div id="galleryUploadStatus" style="font-size:12px;color:var(--maroon);margin-top:6px;font-weight:600"></div>
-      </div>
-      <div class="svys-gallery-controls-bar">
-        <div class="svys-gallery-years" id="galleryYearTabs"></div>
-        <div class="svys-gallery-type-pills" id="galleryTypePills">
-          <button type="button" class="svys-type-pill active" onclick="setGalleryMediaType('all', this)">All</button>
-          <button type="button" class="svys-type-pill" onclick="setGalleryMediaType('image', this)">🖼️ Photos</button>
-          <button type="button" class="svys-type-pill" onclick="setGalleryMediaType('video', this)">🎬 Videos</button>
-        </div>
-      </div>
-      <div class="svys-gallery-grid" id="galleryPhotoGrid">
-        <div class="empty">Loading festival photos from Google Drive…</div>
-      </div>
+    <div style="padding:42px 24px;text-align:center">
+      <div style="font-size:48px;margin-bottom:10px">📸</div>
+      <h3 style="margin:0 0 8px;color:var(--maroon);font-size:22px">Coming Soon</h3>
+      <p style="margin:0;color:var(--muted);font-size:14px;line-height:1.6">Our Utsav Photo &amp; Video Gallery is currently being curated and will be unlocked soon.</p>
+      <button type="button" class="btn gold" onclick="closeGalleryModal()" style="margin-top:20px">Close</button>
     </div>
   </div>
 </div>
@@ -2757,11 +2731,29 @@ document.getElementById('shotTitle').textContent=(m?.name||'Member')+' • '+p.m
   if (shotLoader) shotLoader.style.display = 'flex';
   if (shotFallback) shotFallback.style.display = 'none';
   if (shotImg) {
+    const idMatch = String(p.screenshotUrl || '').match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || String(p.screenshotUrl || '').match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    const fileId = idMatch ? idMatch[1] : '';
     shotImg.style.display = 'block';
+    shotImg.dataset.fbStep = '0';
+    shotImg.onerror = () => {
+      if (!fileId) { if (shotLoader) shotLoader.style.display = 'none'; if (shotFallback) shotFallback.style.display = 'block'; return; }
+      const step = Number(shotImg.dataset.fbStep || 0);
+      if (step === 0) {
+        shotImg.dataset.fbStep = '1';
+        shotImg.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w1600`;
+      } else if (step === 1) {
+        shotImg.dataset.fbStep = '2';
+        shotImg.src = `https://drive.google.com/uc?export=view&id=${encodeURIComponent(fileId)}`;
+      } else {
+        shotImg.onerror = null;
+        if (shotLoader) shotLoader.style.display = 'none';
+        if (shotFallback) shotFallback.style.display = 'block';
+      }
+    };
     shotImg.src = driveImageUrl(p.screenshotUrl);
   }
-  if (shotExternalLink) shotExternalLink.href = p.screenshotUrl;
-  if (shotFallbackLink) shotFallbackLink.href = p.screenshotUrl;
+  if (shotExternalLink) shotExternalLink.style.display = 'none';
+  if (shotFallbackLink) shotFallbackLink.style.display = 'none';
 
   document.getElementById('shotMember').textContent=m?.name||'Member';
 document.getElementById('shotPhone').textContent=m?.phone ? '📱 ' + m.phone : '—';
@@ -4735,7 +4727,6 @@ try {
 function openGalleryModal() {
   const modal = document.getElementById('galleryModal');
   if (modal) modal.classList.add('open');
-  loadDriveGallery(false);
 }
 
 function openGalleryComingSoon() {
@@ -4786,8 +4777,9 @@ async function loadDriveGallery(force) {
   }
 }
 
-// Prefetch gallery once after page load for instant opening
-window.addEventListener('load', () => {
+// Prefetch gallery disabled while Coming Soon
+/* window.addEventListener('load', () => { */
+function _noopGalleryPrefetch() {
   setTimeout(() => {
     if (svysGalleryLoadedOnce) return;
     postAction({ action: 'getGallery' }).then(res => {
@@ -4799,7 +4791,7 @@ window.addEventListener('load', () => {
       }
     }).catch(() => {});
   }, 1400);
-});
+}
 
 function toggleGalleryUploadBox() {
   const box = document.getElementById('galleryUploadBox');
