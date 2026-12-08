@@ -6645,18 +6645,29 @@ async function sendActiveReceiptWhatsApp() {
   const r = currentActiveReceipt;
   const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
   const formattedAmt = Number(r.amount || 0).toLocaleString('en-IN');
-  const pdfLinkLine = r.pdfUrl ? `📄 Official PDF Receipt: ${r.pdfUrl}\n\n` : '';
+  const pdfLinkLine = r.pdfUrl ? `📎 *Official PDF Receipt:*\n${r.pdfUrl}\n\n` : `📎 Your official contribution receipt is attached below for your reference.\n\n`;
   const msgText =
     `🕉️ *SRI VINAYAKA YUVASENA*\n\n` +
     `✅ *Contribution Received Successfully!*\n\n` +
     `Dear *${r.memberName}*,\n\n` +
     `Thank you for your contribution of *₹${formattedAmt}* towards Ganesh Chaturthi Utsav 2026–27 for the month of *${r.month}*.\n\n` +
-    `📎 Your official contribution receipt is attached below for your reference.\n\n` +
     pdfLinkLine +
     `🌐 https://srivinayakayuvasena.vercel.app/\n\n` +
     `🙏 _Together in Devotion. United in Celebration._\n\n` +
     `*Sri Vinayaka Yuvasena | Utsav Committee*`;
 
+  // If we have the hosted PDF link, open WhatsApp directly with matter above + PDF link below
+  if (r.pdfUrl) {
+    const encoded = encodeURIComponent(msgText);
+    const url = cleanPhone.length === 10
+      ? `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encoded}`
+      : `https://api.whatsapp.com/send?text=${encoded}`;
+    window.open(url, '_blank');
+    return;
+  }
+
+  // Fallback for older records without pdfUrl: copy message & share PDF file if supported
+  try { if (navigator.clipboard) await navigator.clipboard.writeText(msgText); } catch (e) {}
   try {
     const pdfFile = await generateReceiptPdfFile(r);
     if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -6666,12 +6677,6 @@ async function sendActiveReceiptWhatsApp() {
         files: [pdfFile]
       });
       return;
-    }
-    if (pdfFile) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(pdfFile);
-      a.download = pdfFile.name;
-      a.click();
     }
   } catch (e) {}
 
