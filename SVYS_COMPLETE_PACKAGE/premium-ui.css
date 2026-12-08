@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    SVYS Premium UI Design System
    Adapted from: Aceternity UI, React Bits, Magic UI, Motion Primitives, 21st.dev
    Tailored to Sri Vinayaka Yuvasena (Maroon #571B23, Gold #D6A64F, Cream #FFF8EB)
@@ -1621,6 +1621,122 @@ a,
   display: block;
 }
 
+/* Contribution Saved Celebration Popup */
+.svys-success-card {
+  position: relative;
+  max-width: 420px !important;
+  padding: 30px 24px 24px !important;
+  text-align: center;
+  overflow: hidden;
+  border: 1.5px solid rgba(20, 132, 93, 0.35) !important;
+  background: linear-gradient(165deg, #ffffff 0%, #f6fbf8 100%) !important;
+}
+
+.svys-success-confetti {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.svys-confetti-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.svys-success-check-wrap {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(20, 132, 93, 0.1);
+  display: grid;
+  place-items: center;
+}
+
+.svys-success-svg {
+  width: 56px;
+  height: 56px;
+}
+
+.svys-check-circle {
+  fill: none;
+  stroke: #14845d;
+  stroke-width: 3.5;
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: svysDrawStroke 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.svys-check-tick {
+  fill: none;
+  stroke: #14845d;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: svysDrawStroke 0.42s 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes svysDrawStroke {
+  to { stroke-dashoffset: 0; }
+}
+
+.svys-success-eyebrow {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #14845d;
+  margin-bottom: 6px;
+}
+
+.svys-success-card h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  color: var(--maroon);
+  margin: 0 0 8px;
+}
+
+.svys-success-card p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.svys-success-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #fff8eb;
+  border: 1px solid rgba(214, 166, 79, 0.4);
+  font-size: 12px;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.svys-success-meta b {
+  color: #14845d;
+  font-weight: 800;
+}
+
+.svys-success-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Service Worker Update Toast */
 .svys-update-toast {
   position: fixed;
@@ -2200,4 +2316,968 @@ body {
     filter: none !important;
     transform: none !important;
   }
+}
+
+/* ============================================================
+   ADMIN EMAIL REMINDERS & CUSTOM EMAIL COMPOSER
+   ============================================================ */
+.svys-custom-email-box {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 250, 240, 0.96), rgba(253, 243, 225, 0.92));
+  border: 1.5px solid rgba(214, 166, 79, 0.45);
+  box-shadow: 0 8px 24px rgba(46, 9, 16, 0.06);
+}
+.svys-custom-email-box h4 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: #3d0f17;
+}
+.svys-rem-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid rgba(87, 27, 35, 0.12);
+}
+.svys-rem-info {
+  min-width: 0;
+  flex: 1;
+}
+.svys-rem-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: #2e0910;
+}
+.svys-rem-meta {
+  font-size: 12px;
+  color: #6b5254;
+  margin-top: 2px;
+  word-break: break-word;
+}
+.svys-rem-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.svys-rem-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(232, 155, 53, 0.16);
+  color: #6e3600;
+}
+
+/* ============================================================
+   YEAR-WISE DRIVE PHOTO GALLERY & LIGHTBOX
+   ============================================================ */
+.svys-gallery-modal-card {
+  width: min(960px, 95vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+.svys-gallery-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px 6px;
+  border-bottom: 1px solid rgba(214, 166, 79, 0.25);
+}
+.svys-year-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(214, 166, 79, 0.45);
+  background: rgba(255, 250, 240, 0.9);
+  color: #4a121b;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.svys-year-pill span {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(87, 27, 35, 0.1);
+}
+.svys-year-pill.active,
+.svys-year-pill:hover {
+  background: linear-gradient(135deg, #571b23, #3b0d14);
+  color: #fff6e0;
+  border-color: #d6a64f;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(59, 13, 20, 0.22);
+}
+.svys-year-pill.active span {
+  background: rgba(243, 206, 120, 0.25);
+  color: #ffe39d;
+}
+.svys-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  padding: 16px 20px 22px;
+  overflow-y: auto;
+  max-height: 64vh;
+}
+.svys-gallery-card {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid rgba(214, 166, 79, 0.4);
+  background: #1f080d;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.svys-gallery-card:hover {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow: 0 12px 24px rgba(46, 9, 16, 0.24);
+}
+.svys-gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.svys-gallery-overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 22px 10px 8px;
+  background: linear-gradient(to top, rgba(22, 4, 8, 0.88), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #fff7e6;
+  font-size: 11px;
+  text-align: left;
+}
+.svys-gallery-year-badge {
+  background: rgba(243, 206, 120, 0.92);
+  color: #290b10;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.svys-gallery-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.svys-gallery-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 16px;
+  color: #571b23;
+}
+.svys-lightbox-modal {
+  z-index: 12000;
+  background: rgba(15, 3, 6, 0.92);
+  backdrop-filter: blur(8px);
+}
+.svys-lightbox-stage {
+  position: relative;
+  width: min(920px, 94vw);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.svys-lightbox-stage img {
+  max-width: 100%;
+  max-height: 74vh;
+  border-radius: 14px;
+  border: 2px solid rgba(243, 206, 120, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  object-fit: contain;
+}
+.svys-lb-close,
+.svys-lb-nav {
+  position: absolute;
+  border: 1.5px solid rgba(243, 206, 120, 0.5);
+  background: rgba(43, 9, 16, 0.85);
+  color: #fff6e0;
+  border-radius: 999px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.svys-lb-close {
+  top: -12px;
+  right: -6px;
+  width: 38px;
+  height: 38px;
+  font-size: 16px;
+}
+.svys-lb-nav {
+  top: 44%;
+  width: 42px;
+  height: 42px;
+  font-size: 24px;
+}
+.svys-lb-prev { left: 8px; }
+.svys-lb-next { right: 8px; }
+.svys-lb-close:hover,
+.svys-lb-nav:hover {
+  background: #d6a64f;
+  color: #290b10;
+  transform: scale(1.06);
+}
+.svys-lb-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff6e0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .svys-rem-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .svys-rem-actions {
+    width: 100%;
+  }
+  .svys-rem-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .svys-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+  .svys-gallery-years {
+    padding: 10px 12px 6px;
+  }
+  .svys-lb-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+}
+
+.svys-email-preview-box {
+  margin-bottom: 16px;
+  border-radius: 14px;
+  background: #fffdf8;
+  border: 1.5px solid rgba(214, 166, 79, 0.48);
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(46, 9, 16, 0.05);
+}
+.svys-email-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: linear-gradient(135deg, #2b0910, #571b23);
+  color: #fff6e0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.svys-email-preview-text {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #2e0910;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.svys-year-cover-card {
+  aspect-ratio: 4 / 3;
+  background: radial-gradient(120% 100% at 15% 10%, #6e1f2b 0%, #310912 58%, #160308 100%);
+  border: 1.5px solid rgba(243, 206, 120, 0.42);
+  box-shadow: 0 10px 26px rgba(24, 4, 8, 0.28);
+}
+.svys-year-cover-card.has-items {
+  border-color: rgba(243, 206, 120, 0.85);
+  box-shadow: 0 12px 30px rgba(87, 27, 35, 0.32), 0 0 0 1px rgba(243, 206, 120, 0.25);
+}
+.svys-year-cover-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 80% 20%, rgba(243, 206, 120, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 20% 85%, rgba(232, 155, 53, 0.15) 0%, transparent 45%);
+  pointer-events: none;
+}
+.svys-year-cover-img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.svys-year-cover-card:hover .svys-year-cover-img {
+  transform: scale(1.06);
+}
+.svys-year-cover-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  background: linear-gradient(180deg, rgba(18, 4, 8, 0.32) 0%, rgba(18, 4, 8, 0.45) 50%, rgba(18, 4, 8, 0.86) 100%);
+  text-align: center;
+}
+.svys-year-cover-tag {
+  align-self: flex-end;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(243, 206, 120, 0.22);
+  border: 1px solid rgba(243, 206, 120, 0.55);
+  color: #ffe8ad;
+  backdrop-filter: blur(6px);
+}
+.svys-year-cover-number {
+  font-size: clamp(28px, 4.5vw, 38px);
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  background: linear-gradient(180deg, #fff6db 0%, #f3ce78 65%, #d6962f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+}
+.svys-year-cover-meta {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 248, 235, 0.14);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(243, 206, 120, 0.4);
+  color: #fff8eb;
+}
+/* Hide Install App button in top nav bar on laptop/desktop screens */
+@media (min-width: 769px) {
+  #pwaInstallBtn,
+  .pwa-install-btn {
+    display: none !important;
+  }
+}
+
+.svys-gallery-upload-box {
+  margin: 12px 20px 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(255, 250, 240, 0.96), rgba(253, 243, 225, 0.92));
+  border: 1.5px solid rgba(214, 166, 79, 0.5);
+}
+.svys-gallery-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.svys-gallery-upload-row .field {
+  margin: 0;
+}
+
+.svys-lb-drive-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3ce78, #e89b35);
+  color: #290b10 !important;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.svys-gallery-backbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+.svys-gallery-video-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(20, 4, 8, 0.78);
+  border: 1.5px solid rgba(243, 206, 120, 0.75);
+  color: #ffe39d;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+#galleryLightboxVideo {
+  width: min(860px, 90vw);
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  border-radius: 14px;
+  border: 2px solid rgba(243, 206, 120, 0.5);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  background: #000;
+}
+
+/* ============================================================
+   NEW OFFICIAL RECEIPT SHEET (MATCHING PDF LAYOUT)
+   ============================================================ */
+.svys-new-receipt {
+  background: #fffdf9 !important;
+  border: 1.5px solid #e6d3ad !important;
+  border-radius: 16px;
+  padding: 24px 26px !important;
+  color: #2e0910;
+}
+.rcpt-top-center {
+  text-align: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #efe2c8;
+}
+.rcpt-om-circle {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid #d6a64f;
+  background: #fbf1da;
+  color: #8c5a12;
+  font-size: 20px;
+  font-weight: 700;
+}
+.rcpt-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0 14px;
+}
+.rcpt-doc-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #2b0910;
+}
+.rcpt-doc-sub {
+  font-size: 12px;
+  color: #7a6a68;
+  margin-top: 2px;
+}
+.svys-rcpt-amt-card {
+  background: linear-gradient(135deg, #f8efe0, #f3e4c9) !important;
+  border: 1px solid #e5cfa3 !important;
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #2b0910 !important;
+}
+.svys-rcpt-amt-card .rcpt-amount-figure {
+  color: #2b0910 !important;
+  font-size: 26px;
+  font-weight: 900;
+  margin: 4px 0 2px;
+}
+.rcpt-amt-tag {
+  font-size: 10.5px;
+  color: #8c5a12;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+.rcpt-verified-pill {
+  display: inline-block;
+  background: #e3f4ea;
+  border: 1px solid #9ad3b1;
+  color: #166534;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.rcpt-sec-head {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8c5a12;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.svys-new-receipt .rcpt-info-grid td {
+  padding: 7px 4px;
+  border-bottom: 1px solid #f2e8d5;
+  font-size: 13px;
+}
+.svys-new-receipt .rcpt-info-grid td.rcpt-lbl {
+  color: #756561;
+}
+.svys-new-receipt .rcpt-info-grid td.rcpt-val {
+  text-align: right;
+  color: #2b0910;
+  font-weight: 700;
+}
+.svys-rcpt-qr-card {
+  background: #fbf6ec !important;
+  border: 1px solid #e8d8b7 !important;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+.svys-rcpt-seal {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid #c9973e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #8c5a12;
+  line-height: 1.25;
+}
+.svys-rcpt-footer {
+  display: block !important;
+  text-align: center;
+  border-top: none !important;
+  padding-top: 4px !important;
+}
+
+/* ============================================================
+   ATTRACTIVE GALLERY STUDIO & CINEMA LIGHTBOX
+   ============================================================ */
+.svys-gallery-modal-card {
+  width: min(1140px, 95vw) !important;
+}
+.svys-gallery-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px 8px;
+  border-bottom: 1px solid rgba(214, 166, 79, 0.25);
+  background: #fffcf6;
+}
+.svys-gallery-controls-bar .svys-gallery-years {
+  padding: 0;
+  border-bottom: none;
+}
+.svys-gallery-type-pills {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #f5ebd8;
+}
+.svys-type-pill {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #571b23;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.svys-type-pill.active {
+  background: #571b23;
+  color: #ffe39d;
+  box-shadow: 0 3px 10px rgba(87, 27, 35, 0.25);
+}
+.svys-gallery-card {
+  animation: svysGalleryPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--svys-idx, 0) * 35ms);
+}
+@keyframes svysGalleryPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.svys-media-card {
+  background: #23090f;
+}
+.svys-media-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, #2a0b12 25%, #3d121c 50%, #2a0b12 75%);
+  background-size: 200% 100%;
+  animation: svysShimmerLoad 1.4s infinite linear;
+}
+@keyframes svysShimmerLoad {
+  to { background-position: -200% 0; }
+}
+.svys-media-card img {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.svys-media-card img.loaded {
+  opacity: 1;
+}
+.svys-media-card:hover img {
+  transform: scale(1.07);
+}
+.svys-gallery-zoom-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(20, 4, 8, 0.65);
+  color: #ffe39d;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.svys-media-card:hover .svys-gallery-zoom-hint {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.svys-play-tri {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f3ce78;
+  color: #290b10;
+  font-size: 10px;
+  margin-right: 4px;
+}
+.svys-gallery-video-badge {
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+}
+.svys-gallery-overlay {
+  z-index: 2;
+}
+
+/* Cinema Lightbox Shell */
+.svys-lb-shell {
+  width: min(1040px, 96vw);
+  height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+.svys-lb-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(25, 6, 10, 0.78);
+  border: 1px solid rgba(243, 206, 120, 0.35);
+  backdrop-filter: blur(8px);
+}
+.svys-lb-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.svys-lb-year-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3ce78, #e89b35);
+  color: #290b10;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.svys-lb-caption-text {
+  color: #fff6e0;
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.svys-lb-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.svys-lb-tool-btn,
+.svys-lb-close-top {
+  border: 1px solid rgba(243, 206, 120, 0.4);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff6e0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.svys-lb-tool-btn:hover,
+.svys-lb-close-top:hover {
+  background: #f3ce78;
+  color: #290b10;
+}
+.svys-lb-shell .svys-lightbox-stage {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.svys-lb-shell .svys-lightbox-stage img {
+  max-height: 100%;
+  max-width: 100%;
+  transition: transform 0.3s ease;
+  cursor: zoom-in;
+}
+.svys-lb-shell .svys-lightbox-stage img.is-zoomed {
+  transform: scale(1.45);
+  cursor: zoom-out;
+}
+.svys-lb-shell #galleryLightboxVideo {
+  width: min(920px, 100%);
+  max-height: 100%;
+}
+.svys-lb-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: rgba(25, 6, 10, 0.78);
+  border: 1px solid rgba(243, 206, 120, 0.25);
+}
+.svys-lb-thumb {
+  position: relative;
+  width: 62px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #2a0b12;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.svys-lb-thumb.active,
+.svys-lb-thumb:hover {
+  opacity: 1;
+  border-color: #f3ce78;
+  transform: translateY(-2px);
+}
+.svys-lb-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.svys-lb-thumb-vid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.35);
+  color: #ffe39d;
+  font-size: 13px;
+}
+
+/* Recent Payment Activity Receipt Button & Redesigned Heritage Year Cards */
+.svys-act-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.svys-act-receipt-btn {
+  border: 1px solid rgba(214, 166, 79, 0.65);
+  background: #fbf2de;
+  color: #571b23;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.svys-act-receipt-btn:hover {
+  background: #571b23;
+  color: #ffe39d;
+  transform: translateY(-1px);
+}
+.svys-year-cover-card {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(214, 166, 79, 0.45);
+  box-shadow: 0 10px 24px rgba(43, 9, 16, 0.12);
+}
+.svys-year-cover-card.is-empty {
+  background: linear-gradient(155deg, #fbf5ea 0%, #f1e3ca 100%) !important;
+  border-color: rgba(214, 166, 79, 0.45) !important;
+}
+.svys-year-cover-card.is-empty .svys-year-cover-scrim {
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.25), rgba(243, 228, 200, 0.7)) !important;
+}
+.svys-year-cover-card.is-empty .svys-year-cover-number {
+  background: linear-gradient(180deg, #571b23 0%, #8c3818 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: none;
+}
+.svys-year-cover-card.is-empty .svys-year-cover-sub {
+  color: #7d5b44;
+}
+.svys-year-cover-card.is-empty .svys-year-cover-tag,
+.svys-year-cover-card.is-empty .svys-year-cover-meta {
+  background: rgba(87, 27, 35, 0.08);
+  border-color: rgba(87, 27, 35, 0.2);
+  color: #571b23;
+}
+.svys-year-folder-tab {
+  position: absolute;
+  top: 0;
+  left: 14px;
+  z-index: 3;
+  padding: 3px 10px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(135deg, #f3ce78, #e89b35);
+  color: #290b10;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+.svys-year-cover-card.is-empty .svys-year-folder-tab {
+  background: #e6d5b8;
+  color: #6b4e35;
+}
+.svys-year-cover-top {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+.svys-year-cover-mid {
+  text-align: center;
+}
+.svys-year-cover-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: #f6dcb0;
+  text-transform: uppercase;
+  margin-top: -2px;
+}
+
+.svys-gallery-grid {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+  gap: 18px !important;
+}
+.svys-year-cover-card {
+  aspect-ratio: 16 / 11 !important;
+  min-height: 170px;
+}
+.svys-year-cover-scrim {
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  padding: 16px !important;
+}
+.svys-year-cover-bottom {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.svys-auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 11.5px;
+  color: #7a6a68;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.svys-auth-or::before,
+.svys-auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(87, 27, 35, 0.14);
+}
+.svys-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #dadce0;
+  background: #ffffff;
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+.svys-google-btn:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }

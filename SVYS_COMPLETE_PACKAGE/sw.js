@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svys-cache-v12';
+const CACHE_NAME = 'svys-cache-v27';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -128,7 +128,7 @@ self.addEventListener('periodicsync', event => {
 
 async function checkBackgroundChatUpdates() {
   try {
-    const res = await fetch('https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec?t=' + Date.now());
+    const res = await fetch('https://script.google.com/macros/s/AKfycbwL_hQ67d-w2L3YO0RLwY9cOB_GNGZXlXdpWoflj-vilEo3ujhr8Ft9pR1ZNIDbkGC6/exec?t=' + Date.now());
     const data = await res.json();
     if (data && Array.isArray(data.chatMessages) && data.chatMessages.length) {
       const latest = data.chatMessages[data.chatMessages.length - 1];

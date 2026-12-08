@@ -18,6 +18,8 @@
 <link rel="stylesheet" href="auth.css">
 <link rel="stylesheet" href="premium-ui.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
 </head>
 <body>
 <div id="svysScrollProgress" class="svys-scroll-progress" aria-hidden="true"></div>
@@ -36,7 +38,7 @@
 <section class="auth-side"><div class="auth-panel">
 <div class="auth-title"><h1>SRI VINAYAKA YUVASENA</h1><p>Together in Devotion, United in Savings</p></div>
 <div class="auth-tabs"><button id="authLoginTab" class="active" type="button" onclick="svysShowAuth('login')">Log in</button><button id="authSignupTab" type="button" onclick="svysShowAuth('signup')">Create account</button></div>
-<section id="svysLoginView" class="auth-view active"><div class="auth-heading"><div class="auth-eyebrow">GOOD TO SEE YOU AGAIN</div><h2>Welcome back</h2><p>Sign in to continue to your community dashboard.</p></div><form id="svysLoginForm" class="auth-form"><label for="svysLoginId">Email or mobile number</label><div class="auth-input"><span>✉</span><input id="svysLoginId" autocomplete="username" placeholder="Email or mobile number" required></div><label for="svysLoginPassword">Password</label><div class="auth-input"><span>🔒</span><input id="svysLoginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="auth-eye" aria-label="Show or hide password" onclick="svysTogglePassword('svysLoginPassword',this)">👁</button></div><div class="auth-row"><label class="auth-remember"><input type="checkbox" checked> Keep me signed in</label><button class="auth-link" type="button" onclick="svysShowAuth('reset')">Forgot password?</button></div><div id="svysLoginFeedback" class="auth-feedback" role="status"></div><button class="auth-submit" type="submit">Sign in <span>→</span></button></form><div class="auth-foot">New to the community? <button class="auth-link" type="button" onclick="svysShowAuth('signup')">Create an account</button></div></section>
+<section id="svysLoginView" class="auth-view active"><div class="auth-heading"><div class="auth-eyebrow">GOOD TO SEE YOU AGAIN</div><h2>Welcome back</h2><p>Sign in to continue to your community dashboard.</p></div><form id="svysLoginForm" class="auth-form"><label for="svysLoginId">Email or mobile number</label><div class="auth-input"><span>✉</span><input id="svysLoginId" autocomplete="username" placeholder="Email or mobile number" required></div><label for="svysLoginPassword">Password</label><div class="auth-input"><span>🔒</span><input id="svysLoginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="auth-eye" aria-label="Show or hide password" onclick="svysTogglePassword('svysLoginPassword',this)">👁</button></div><div class="auth-row"><label class="auth-remember"><input type="checkbox" checked> Keep me signed in</label><button class="auth-link" type="button" onclick="svysShowAuth('reset')">Forgot password?</button></div><div id="svysLoginFeedback" class="auth-feedback" role="status"></div><button class="auth-submit" type="submit">Sign in <span>→</span></button></form><div class="svys-auth-or"><span>OR</span></div><button type="button" class="svys-google-btn" onclick="svysGoogleSignIn()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg><span>Continue with Google</span></button><div class="auth-foot">New to the community? <button class="auth-link" type="button" onclick="svysShowAuth('signup')">Create an account</button></div></section>
 <section id="svysSignupView" class="auth-view"><div class="auth-heading"><div class="auth-eyebrow">JOIN THE COMMUNITY</div><h2>Create your account</h2><p>Register with your email address. Mobile registration can be enabled with SMS verification.</p></div><form id="svysSignupForm" class="auth-form"><label for="svysSignupName">Full name</label><div class="auth-input"><span>👤</span><input id="svysSignupName" autocomplete="name" placeholder="Your full name" required></div><label for="svysSignupId">Email or mobile number</label><div class="auth-input"><span>✉</span><input id="svysSignupId" autocomplete="username" placeholder="Email or mobile number" required></div><label for="svysSignupPassword">Create password</label><div class="auth-input"><span>🔒</span><input id="svysSignupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><button type="button" class="auth-eye" aria-label="Show or hide password" onclick="svysTogglePassword('svysSignupPassword',this)">👁</button></div><label for="svysSignupConfirm">Confirm password</label><div class="auth-input"><span>🔒</span><input id="svysSignupConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter password" required></div><div id="svysSignupFeedback" class="auth-feedback" role="status"></div><button class="auth-submit" type="submit">Create account <span>→</span></button></form><div class="auth-foot">Already registered? <button class="auth-link" type="button" onclick="svysShowAuth('login')">Log in</button></div></section>
 <section id="svysResetView" class="auth-view"><button class="auth-link auth-back" type="button" onclick="svysShowAuth('login')">← Back to login</button><div class="auth-heading"><div class="auth-eyebrow">ACCOUNT RECOVERY</div><h2>Reset password</h2><p>Enter your registered email address to receive a password reset link.</p></div><form id="svysResetForm" class="auth-form"><label for="svysResetId">Registered email or mobile number</label><div class="auth-input"><span>✉</span><input id="svysResetId" placeholder="Email or mobile number" required></div><div id="svysResetFeedback" class="auth-feedback" role="status"></div><button class="auth-submit" type="submit">Continue <span>→</span></button></form></section>
 <div class="auth-legal">Never share your password or verification code with anyone.</div>
@@ -71,10 +73,8 @@
 <button class="nav-item" onclick="showMemberGreetingPopup()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="myStatus">My Status</span></button>
 <!-- Option: Digital Member ID Card -->
 <button class="nav-item" id="navDigitalId" onclick="openDigitalIdCardModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M15 8h4M15 12h4M6 16c0-1.7 1.3-3 3-3s3 1.3 3 3M15 16h4"/></svg><span data-i18n="navDigitalId">Digital ID Card</span><span class="nav-id-badge" id="navIdBadge" style="font-size:10px;background:#e89b35;color:#380d14;padding:2px 6px;border-radius:10px;font-weight:800;margin-left:auto">🪪 VIP</span></button>
-<!-- Option: Group Chat (Live Community Chat) -->
-<button class="nav-item" id="navGroupChat" onclick="openGroupChatModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8 10h8M8 14h5"/></svg><span data-i18n="navGroupChat">Group Chat</span><span class="chat-unread-badge" id="chatNavBadge" style="display:none">0</span><span class="nav-soon-pill" data-i18n="liveBadge" style="font-size:10px;background:rgba(46,204,113,0.2);color:#2ecc71;padding:2px 6px;border-radius:10px;font-weight:700;margin-left:auto">🟢 Live</span></button>
 <!-- Option: Photo Gallery -->
-<button class="nav-item" id="navGallery" onclick="openGalleryComingSoon()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span data-i18n="navGallery">Photo Gallery</span><span class="nav-soon-pill" style="font-size:10px;background:rgba(214,166,79,0.25);color:#d6a64f;padding:2px 7px;border-radius:10px;font-weight:800;margin-left:auto">Coming Soon</span></button>
+<button class="nav-item" id="navGallery" onclick="openGalleryModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span data-i18n="navGallery">Photo Gallery</span><span class="nav-soon-pill" style="font-size:10px;background:rgba(214,166,79,0.25);color:#f4cf7a;padding:2px 7px;border-radius:10px;font-weight:800;margin-left:auto">📸 Live</span></button>
 <!-- Option: Suggestion Box -->
 <button class="nav-item" id="navSuggestions" onclick="openSuggestionModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="12" y1="7" x2="12" y2="13"/></svg><span data-i18n="navSuggestions">Suggestion Box</span></button>
 <!-- Option: Contributors (Face Cards & Devotee Profiles) -->
@@ -326,7 +326,6 @@
         <li><button type="button" onclick="goSlide(2)">💰 Festival Expenses</button></li>
         <li><button type="button" onclick="showMemberGreetingPopup()">🔔 My Contribution Status</button></li>
         <li><button type="button" onclick="openDigitalIdCardModal()">🪪 Digital Member ID Card</button></li>
-        <li><button type="button" onclick="openGroupChatModal()">💬 Devotee Group Chat</button></li>
       </ul>
     </div>
 
@@ -344,7 +343,7 @@
       <h4>COMMITTEE CONTACT</h4>
       <div class="svys-footer-contact-item"><span>📍</span><button type="button" onclick="openLocationMapModal()" style="background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer">Sri Vinayaka Yuvasena, Roddam Kottala, Roddam, AP</button></div>
       <div class="svys-footer-contact-item"><span>📞</span><a href="tel:+919392618109">+91 93926 18109</a></div>
-      <div class="svys-footer-contact-item"><span>✉️</span><a href="mailto:tharungutta123@gmail.com">tharungutta123@gmail.com</a></div>
+      <div class="svys-footer-contact-item"><span>✉️</span><a href="mailto:srivinayakayuvasena2027@gmail.com">srivinayakayuvasena2027@gmail.com</a></div>
       <button type="button" class="svys-audit-pill" onclick="triggerManualSync()">✓ Verified Live Google Sheet Audit</button>
     </div>
   </div>
@@ -359,6 +358,27 @@
     <div>© 2026–2027 <strong>Sri Vinayaka Yuvasena</strong>. All rights reserved. Together in Devotion, United in Savings.</div>
   </div>
 </template>
+
+<!-- Modal: Contribution Saved Successfully Celebration -->
+<div class="modal" id="svysSaveSuccessModal" role="dialog" aria-modal="true" aria-labelledby="svysSuccessTitle" onclick="if(event.target===this)closeContributionSavedPopup()">
+  <div class="modal-card svys-success-card">
+    <div class="svys-success-confetti" id="svysSuccessConfetti" aria-hidden="true"></div>
+    <div class="svys-success-check-wrap">
+      <svg class="svys-success-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="svys-check-circle" cx="32" cy="32" r="28"/>
+        <path class="svys-check-tick" d="M20 33l8 8 16-17"/>
+      </svg>
+    </div>
+    <div class="svys-success-eyebrow">VERIFIED &amp; SAVED TO SHEET</div>
+    <h2 id="svysSuccessTitle">Contribution Saved Successfully!</h2>
+    <p id="svysSuccessDetails">Payment recorded and official PDF e-receipt dispatched.</p>
+    <div class="svys-success-meta" id="svysSuccessMeta"></div>
+    <div class="svys-success-actions">
+      <button type="button" class="btn gold svys-shimmer-btn" id="svysSuccessViewReceiptBtn">🧾 View E-Receipt →</button>
+      <button type="button" class="btn soft" onclick="closeContributionSavedPopup()">Done</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal: Location Map (Roddam Kottala Ramalayam) -->
 <div class="modal" id="locationMapModal" role="dialog" aria-modal="true" aria-labelledby="locMapTitle" onclick="if(event.target===this)closeLocationMapModal()">
@@ -658,13 +678,14 @@
 <button class="admin-tab" onclick="adminTab('member',this)">+ New Member</button>
 <button class="admin-tab" onclick="adminTab('suggestions',this)">💡 Suggestions <span class="badge" id="adminSugCount" style="display:none;background:#e89b35;color:#380d14;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:800">0</span></button>
 <button class="admin-tab" onclick="adminTab('reminders',this)">💬 WhatsApp Reminders</button>
+<button class="admin-tab" onclick="adminTab('emailReminders',this)">📧 Email Reminders</button>
 <button class="admin-tab" onclick="loadLoginActivity(this)">📜 Login Activity</button>
 <button class="admin-tab" onclick="exportExcel()">📊 Export Collections</button>
 <button class="admin-tab" onclick="exportFinancialReport()">📑 Export Full Statement</button>
 </div>
 
 <!-- Admin Pane: Contribution -->
-<div id="paneContribution" class="admin-pane active"><div class="form-grid"><div class="field"><label>Member</label><select id="conMember" onchange="autoFillContributionEmail()"></select></div><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px"><label style="margin:0">Month</label><span id="conMonthHint" style="font-size:11px"></span></div><select id="conMonth"></select></div><div class="field"><label>Amount (₹)</label><input id="conAmount" type="number" min="1" placeholder="Example: 200"></div><div class="field"><label>Date</label><input id="conDate" type="date"></div><div class="field" style="grid-column:1/-1"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0">Contributor Email (For Automated E-Receipt PDF Delivery)</label><span id="conEmailSource" style="font-size:11px"></span></div><input id="conEmail" type="text" inputmode="email" name="svys_con_email_manual" placeholder="devotee@gmail.com" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="field" style="grid-column:1/-1"><label>Payment screenshot <b style="color:var(--red)">* mandatory</b></label><input id="conScreenshot" type="file" accept="image/*"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn gold svys-shimmer-btn" onclick="saveContribution()">Save Contribution</button></div></div>
+<div id="paneContribution" class="admin-pane active"><div class="form-grid"><div class="field"><label>Member</label><select id="conMember" onchange="autoFillContributionEmail()"></select></div><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:6px"><label style="margin:0">Month</label><span id="conMonthHint" style="font-size:11px"></span></div><select id="conMonth"></select></div><div class="field"><label>Amount (₹)</label><input id="conAmount" type="number" min="1" placeholder="Example: 200"></div><div class="field"><label>Date</label><input id="conDate" type="date"></div><div class="field"><label>UPI Ref / UTR Number <span style="font-weight:400;color:var(--muted)">(Optional • Duplicate Check)</span></label><input id="conUtr" placeholder="e.g. 432198765432"></div><div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><label style="margin:0">Contributor Email (For Automated E-Receipt PDF Delivery)</label><span id="conEmailSource" style="font-size:11px"></span></div><input id="conEmail" type="text" inputmode="email" name="svys_con_email_manual" placeholder="devotee@gmail.com" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false"></div><div class="field" style="grid-column:1/-1"><label>Payment screenshot <b style="color:var(--red)">* mandatory</b></label><input id="conScreenshot" type="file" accept="image/*"></div></div><div style="padding:0 20px 20px;display:flex;justify-content:flex-end;gap:8px"><button class="btn soft" onclick="closeAdmin()">Close</button><button class="btn gold svys-shimmer-btn" onclick="saveContribution()">Save Contribution</button></div></div>
 
 <!-- Admin Pane: Expense -->
 <div id="paneExpense" class="admin-pane"><div class="form-grid">
@@ -709,6 +730,58 @@
 
     <div class="reminders-list" id="adminRemindersList">
       <div class="empty">Loading members…</div>
+    </div>
+  </div>
+  <div style="padding:0 20px 20px;display:flex;justify-content:flex-end">
+    <button class="btn soft" onclick="closeAdmin()">Close</button>
+  </div>
+</div>
+
+<!-- Admin Pane: Email Reminders (1st, 4th, 5th & Custom Email) -->
+<div id="paneEmailReminders" class="admin-pane">
+  <div class="reminders-wrap">
+    <div class="reminders-stats-bar">
+      <div>
+        <h3 style="margin:0;color:var(--maroon);font-size:18px">📧 Email Reminders (1st, 4th &amp; 5th)</h3>
+        <p style="margin:4px 0 0;color:var(--muted);font-size:12px">Send short, date-aware reminder emails with a direct Pay Now button</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn gold svys-shimmer-btn" onclick="sendAllUnpaidEmails()">📧 Email All Unpaid</button>
+        <button type="button" class="btn soft" onclick="enableAutoEmailSchedule()">⏰ Enable 1st/4th/5th Auto</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+      <label for="emailReminderDaySelect" style="font-size:12.5px;font-weight:700;color:var(--maroon)">Message Tone:</label>
+      <select id="emailReminderDaySelect" onchange="renderAdminEmailReminders()" style="padding:7px 12px;border-radius:10px;border:1px solid var(--line);font-size:12.5px;background:var(--cream);font-weight:700">
+        <option value="">Auto (1st / 4th / 5th / Late)</option>
+        <option value="1">1st • New Month Reminder</option>
+        <option value="4">4th • Due Tomorrow Reminder</option>
+        <option value="5">5th • Final Due Today Reminder</option>
+        <option value="6">Late Payment • Overdue Reminder</option>
+      </select>
+      <span id="emailReminderSummary" style="font-size:12px;color:var(--muted);margin-left:auto"></span>
+    </div>
+
+    <div class="reminders-list" id="adminEmailRemindersList" style="margin-bottom:18px">
+      <div class="empty">Loading unpaid members…</div>
+    </div>
+
+    <!-- Custom Email Composer -->
+    <div class="svys-custom-email-box">
+      <h4 style="margin:0 0 10px;color:var(--maroon);font-size:15px">✉️ Send Custom Email to Any Person</h4>
+      <div class="form-grid" style="padding:0">
+        <div class="field"><label>Recipient Email</label><input id="customEmailTo" type="email" placeholder="person@gmail.com"></div>
+        <div class="field"><label>Subject</label><input id="customEmailSubject" placeholder="Sri Vinayaka Yuvasena • Payment Reminder"></div>
+        <div class="field" style="grid-column:1/-1"><label>Message</label><textarea id="customEmailBody" rows="3" placeholder="Write your custom message here..." style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;resize:vertical"></textarea></div>
+        <div class="field" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer"><input id="customEmailIncludePay" type="checkbox" checked> Include 💳 Pay Now Button</label>
+          <input id="customEmailPayAmount" type="number" min="0" placeholder="Optional ₹ amount" style="max-width:160px">
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" class="btn gold svys-shimmer-btn" onclick="sendCustomEmailFromAdmin()">✉️ Send Custom Email</button>
+      </div>
     </div>
   </div>
   <div style="padding:0 20px 20px;display:flex;justify-content:flex-end">
@@ -877,29 +950,73 @@
   </div>
 </div>
 
-<!-- Modal: Photo Gallery (Coming Soon) -->
-<div class="modal" id="galleryModal">
-  <div class="modal-card" style="max-width:520px;border-radius:20px;overflow:hidden">
-    <div class="modal-head" style="background:#281016;color:#ffffff;padding:14px 18px">
+<!-- Modal: Year-Wise Google Drive Photo Gallery -->
+<div class="modal" id="galleryModal" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle" onclick="if(event.target===this)closeGalleryModal()">
+  <div class="modal-card svys-gallery-modal-card">
+    <div class="modal-head svys-admin-head">
       <div>
-        <div class="eyebrow" style="color:#ffd88a">FESTIVAL CELEBRATIONS</div>
-        <h2 style="color:#ffffff;margin:2px 0 0;font-size:18px">Photo & Media Gallery</h2>
+        <div class="eyebrow">FESTIVAL CELEBRATIONS • GOOGLE DRIVE</div>
+        <h2 id="galleryModalTitle" style="margin:2px 0 0;font-size:20px">📸 Utsav Photo Gallery</h2>
       </div>
-      <button class="close" onclick="closeGalleryModal()" style="color:#ffd88a">✕</button>
-    </div>
-    <div class="gallery-modal-body" style="padding:24px;text-align:center">
-      <div class="gallery-coming-soon-card">
-        <div class="gallery-cs-icon">📸</div>
-        <div class="gallery-cs-title">Utsav Gallery Coming Soon</div>
-        <p class="gallery-cs-desc">
-          The official SVYS photography and media team is curating 500+ high-definition photographs, daily pooja rituals, special aarti recordings, and grand procession drone moments from Ganesh Chaturthi celebrations.
-        </p>
-        <div class="gallery-cs-badge">🔒 Under Official Curation</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn gold" id="galleryUploadToggleBtn" onclick="toggleGalleryUploadBox()" style="font-size:12px;padding:6px 12px">📤 Add Photo / Video</button>
+        <button type="button" class="btn soft" id="gallerySlideshowBtn" onclick="toggleGallerySlideshow()" style="font-size:12px;padding:6px 12px">▶ Slideshow</button>
+        <button type="button" class="btn soft" onclick="loadDriveGallery(true)" style="font-size:12px;padding:6px 10px" title="Refresh Drive folders">↻</button>
+        <button class="close" onclick="closeGalleryModal()" aria-label="Close photo gallery">✕</button>
       </div>
-      <button type="button" class="btn primary" onclick="closeGalleryModal()" style="width:100%;margin-top:16px;padding:12px;justify-content:center;font-size:14px">
-        ✓ Understood
-      </button>
     </div>
+    <div class="svys-gallery-body">
+      <div id="galleryUploadBox" class="svys-gallery-upload-box" style="display:none">
+        <div class="svys-gallery-upload-row">
+          <div class="field" style="min-width:130px;flex:0 0 auto">
+            <label for="galleryUploadYear">Year Album</label>
+            <select id="galleryUploadYear"></select>
+          </div>
+          <div class="field" style="flex:1;min-width:180px">
+            <label for="galleryUploadFiles">Choose Photos or Videos (up to 25 MB each)</label>
+            <input id="galleryUploadFiles" type="file" accept="image/*,video/*" multiple>
+          </div>
+          <button type="button" class="btn gold svys-shimmer-btn" onclick="uploadGalleryMediaFiles()" style="align-self:flex-end;padding:9px 16px">📤 Upload</button>
+        </div>
+        <div id="galleryUploadStatus" style="font-size:12px;color:var(--maroon);margin-top:6px;font-weight:600"></div>
+      </div>
+      <div class="svys-gallery-controls-bar">
+        <div class="svys-gallery-years" id="galleryYearTabs"></div>
+        <div class="svys-gallery-type-pills" id="galleryTypePills">
+          <button type="button" class="svys-type-pill active" onclick="setGalleryMediaType('all', this)">All</button>
+          <button type="button" class="svys-type-pill" onclick="setGalleryMediaType('image', this)">🖼️ Photos</button>
+          <button type="button" class="svys-type-pill" onclick="setGalleryMediaType('video', this)">🎬 Videos</button>
+        </div>
+      </div>
+      <div class="svys-gallery-grid" id="galleryPhotoGrid">
+        <div class="empty">Loading festival photos from Google Drive…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cinema Lightbox for Gallery Photos & Videos -->
+<div class="modal svys-lightbox-modal" id="galleryLightbox" role="dialog" aria-modal="true" onclick="if(event.target===this)closeGalleryLightbox()">
+  <div class="svys-lb-shell">
+    <div class="svys-lb-topbar">
+      <div class="svys-lb-title-wrap">
+        <span class="svys-lb-year-pill" id="galleryLightboxYear">2026</span>
+        <span id="galleryLightboxCaption" class="svys-lb-caption-text"></span>
+      </div>
+      <div class="svys-lb-top-actions">
+        <button type="button" class="svys-lb-tool-btn" id="galleryLbZoomBtn" onclick="toggleLightboxZoom()" title="Zoom Photo">🔍 Zoom</button>
+        <button type="button" class="svys-lb-tool-btn" id="galleryLbSlideBtn" onclick="toggleGallerySlideshow()" title="Play/Pause Slideshow">▶ Slideshow</button>
+        <a id="galleryLightboxDriveLink" class="svys-lb-drive-btn" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
+        <button type="button" class="svys-lb-close-top" onclick="closeGalleryLightbox()" aria-label="Close viewer">✕</button>
+      </div>
+    </div>
+    <div class="svys-lightbox-stage" id="galleryLightboxStage">
+      <button type="button" class="svys-lb-nav svys-lb-prev" onclick="stepGalleryLightbox(-1)" aria-label="Previous item">‹</button>
+      <img id="galleryLightboxImg" src="" alt="Festival Photo">
+      <iframe id="galleryLightboxVideo" src="" allow="autoplay; fullscreen" allowfullscreen style="display:none"></iframe>
+      <button type="button" class="svys-lb-nav svys-lb-next" onclick="stepGalleryLightbox(1)" aria-label="Next item">›</button>
+    </div>
+    <div class="svys-lb-strip" id="galleryLightboxStrip"></div>
   </div>
 </div>
 
@@ -914,51 +1031,63 @@
       <button class="close" onclick="closeReceiptModal()" style="color:#ffd88a">✕</button>
     </div>
     <div class="receipt-modal-body">
-      <div class="official-receipt-sheet" id="printableReceipt">
-        <div class="rcpt-header">
-          <div class="rcpt-sacred-om">॥ Sri Vinayaka Prasanna ॥</div>
+      <div class="official-receipt-sheet svys-new-receipt" id="printableReceipt">
+        <div class="rcpt-top-center">
+          <div class="rcpt-om-circle">ॐ</div>
           <div class="rcpt-org-title">SRI VINAYAKA YUVASENA</div>
-          <div class="rcpt-org-sub">COMMUNITY SAVINGS & UTSAV COMMITTEE • 2026–2027</div>
-          <div class="rcpt-title-pill">OFFICIAL DONATION / CONTRIBUTION RECEIPT</div>
+          <div class="rcpt-org-sub">GANESH CHATURTHI UTSAV 2026–2027</div>
         </div>
-        <div class="rcpt-meta-bar">
-          <div><strong>Receipt No:</strong> <span id="rcptDisplayId">SVYS-RCPT-2026-001</span></div>
-          <div><strong>Date:</strong> <span id="rcptDisplayDate">19 Nov 2026</span></div>
+        <div class="rcpt-head-row">
+          <div>
+            <div class="rcpt-doc-title">Official contribution receipt</div>
+            <div class="rcpt-doc-sub">Donation acknowledgement</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;color:#8b7a75;font-weight:700;letter-spacing:0.8px">RECEIPT NO.</div>
+            <div style="font-size:13px;font-weight:800;color:#2b0910" id="rcptDisplayId">SVYS-RCPT-2026-001</div>
+          </div>
         </div>
+        <div class="rcpt-amount-banner svys-rcpt-amt-card">
+          <div>
+            <div class="rcpt-amt-tag">AMOUNT RECEIVED</div>
+            <div class="rcpt-amount-figure" id="rcptDisplayAmount">₹200.00</div>
+            <div style="font-size:11.5px;color:#6e5a49" id="rcptDisplayAmountWords">Indian Rupees Two Hundred Only</div>
+          </div>
+          <div style="text-align:right">
+            <div class="rcpt-verified-pill">✓ PAYMENT VERIFIED</div>
+            <div style="font-size:11.5px;color:#5e504b;margin-top:6px">Received &amp; recorded</div>
+          </div>
+        </div>
+        <div class="rcpt-sec-head">TRANSACTION DETAILS</div>
         <table class="rcpt-info-grid">
-          <tr><td class="rcpt-lbl">Received With Thanks From:</td><td class="rcpt-val" id="rcptDisplayName">—</td></tr>
-          <tr><td class="rcpt-lbl">Registered Mobile:</td><td class="rcpt-val" id="rcptDisplayPhone">—</td></tr>
-          <tr><td class="rcpt-lbl">Registered Email:</td><td class="rcpt-val" id="rcptDisplayEmail">—</td></tr>
-          <tr><td class="rcpt-lbl">Contribution Towards:</td><td class="rcpt-val">Ganesh Chaturthi Utsav Fund</td></tr>
-          <tr><td class="rcpt-lbl">Contribution Month:</td><td class="rcpt-val" id="rcptDisplayMonth">—</td></tr>
-          <tr><td class="rcpt-lbl">Payment Mode:</td><td class="rcpt-val">UPI Online Payment (Google Sheet Verified)</td></tr>
+          <tr><td class="rcpt-lbl">Contributor name</td><td class="rcpt-val" id="rcptDisplayName">—</td></tr>
+          <tr><td class="rcpt-lbl">Member ID</td><td class="rcpt-val" id="rcptDisplayMemberId">—</td></tr>
+          <tr><td class="rcpt-lbl">Contribution month</td><td class="rcpt-val" id="rcptDisplayMonth">—</td></tr>
+          <tr><td class="rcpt-lbl">Payment date</td><td class="rcpt-val" id="rcptDisplayDate">—</td></tr>
+          <tr><td class="rcpt-lbl">Payment method</td><td class="rcpt-val" id="rcptDisplayMethod">UPI / Online</td></tr>
+          <tr><td class="rcpt-lbl">Transaction / UTR ID</td><td class="rcpt-val" id="rcptDisplayUtr">Verified via Screenshot</td></tr>
+          <tr><td class="rcpt-lbl">Payment status</td><td class="rcpt-val" style="color:#15803d">Verified &amp; recorded</td></tr>
+          <tr><td class="rcpt-lbl">Purpose</td><td class="rcpt-val">Ganesh Chaturthi Utsav</td></tr>
+          <tr><td class="rcpt-lbl">Contribution cycle</td><td class="rcpt-val">2026–2027</td></tr>
+          <tr><td class="rcpt-lbl">Receipt generated</td><td class="rcpt-val" id="rcptDisplayGenerated">—</td></tr>
         </table>
-        <div class="rcpt-amount-banner">
-          <div>
-            <div class="rcpt-amount-label">Total Amount Received</div>
-            <div style="font-size:11.5px;color:#f3e3c6" id="rcptDisplayAmountWords">Three Hundred Rupees Only</div>
+        <div class="rcpt-verify-bar svys-rcpt-qr-card">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="rcpt-qr-wrap" id="rcptQrWrap">
+              <img src="assets/upi-qr.png" style="width:100%;height:100%;object-fit:contain" alt="QR">
+            </div>
+            <div>
+              <div style="font-size:10.5px;font-weight:800;color:#8c5a12;letter-spacing:0.6px">ACCESS YOUR DIGITAL RECEIPT</div>
+              <div style="font-size:11px;color:#554745;margin:2px 0">Scan to visit the member portal.<br>View your pass and payment history.</div>
+              <div style="font-size:11px;font-weight:800;color:#2b0910">srivinayakayuvasena.vercel.app</div>
+            </div>
           </div>
-          <div class="rcpt-amount-figure" id="rcptDisplayAmount">₹300.00</div>
+          <div class="svys-rcpt-seal">SVYS<br>UTSAV<br>COMMITTEE</div>
         </div>
-        <div class="rcpt-verify-bar">
-          <div class="rcpt-qr-wrap" id="rcptQrWrap">
-            <img src="assets/upi-qr.png" style="width:100%;height:100%;object-fit:contain" alt="QR">
-          </div>
-          <div class="rcpt-verify-details">
-            <div class="rcpt-status-badge">✓ VERIFIED & RECORDED IN LIVE GOOGLE SHEET</div>
-            <div style="font-size:11.5px;color:#555">Official portal: <b>srivinayakayuvasena.vercel.app</b></div>
-            <div style="font-size:10.5px;color:#888;margin-top:2px">Cryptographically verified contribution record</div>
-          </div>
-        </div>
-        <div class="rcpt-footer">
-          <div>
-            <div class="rcpt-seal-stamp">OFFICIAL SEAL • 2026–2027</div>
-            <div style="font-size:10px;color:#888;margin-top:4px">Sri Vinayaka Yuvasena Trust</div>
-          </div>
-          <div class="rcpt-sign-box">
-            <div class="rcpt-sign-title">Authorized Signatory</div>
-            <div class="rcpt-sign-sub">Utsav Finance Committee</div>
-          </div>
+        <div class="rcpt-footer svys-rcpt-footer">
+          <div style="color:#8c5a12;font-style:italic;font-weight:700;font-size:12px">Together in Devotion. United in Celebration.</div>
+          <div style="font-size:11px;color:#7a6a68;margin-top:2px">May Lord Vinayaka bless you and your family with peace and prosperity.</div>
+          <div style="font-size:10px;color:#998a86;margin-top:4px">Digitally generated acknowledgement • No physical signature required.</div>
         </div>
       </div>
     </div>
@@ -1503,7 +1632,7 @@ function apiUrl(){
       return String(CONFIG.APPS_SCRIPT_URL).trim();
     }
   } catch(e){}
-  return "https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec";
+  return "https://script.google.com/macros/s/AKfycbwL_hQ67d-w2L3YO0RLwY9cOB_GNGZXlXdpWoflj-vilEo3ujhr8Ft9pR1ZNIDbkGC6/exec";
 }
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
 function expectedYear(){return MONTHS.reduce((s,m)=>s+m[1],0)}
@@ -1755,8 +1884,10 @@ function setMemberSort(sortType) {
 function renderMembers(){
   const q = (document.getElementById('search').value || '').toLowerCase();
   const target = expectedYear();
-  const activeMonth = 'November';
-  const minActive = 200;
+  const calMonth = new Date().toLocaleString('en-US', { month: 'long' });
+  const activeEntry = MONTHS.find(x => x[0] === calMonth) || MONTHS[0];
+  const activeMonth = activeEntry[0];
+  const minActive = activeEntry[1];
 
   // Calculate live counts for chips
   let paidCount = 0;
@@ -2789,6 +2920,7 @@ function adminTab(name,btn){
   if(pane)pane.classList.add('active');
   if(name==='contribution')autoFillContributionEmail();
   if(name==='reminders')renderAdminReminders();
+  if(name==='emailReminders')renderAdminEmailReminders();
   if(name==='suggestions')renderAdminSuggestions();
 }
 
@@ -2818,52 +2950,203 @@ document.getElementById('conMonth').innerHTML=MONTHS.map(([m,min])=>`<option val
 
 function readFile(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
 
+function compressImageForUpload(file) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/') || file.size <= 250 * 1024) {
+      readFile(file).then(resolve);
+      return;
+    }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 1200;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); readFile(file).then(resolve); };
+    img.src = url;
+  });
+}
+
 async function saveContribution(){
   const memberId=document.getElementById('conMember').value,
         month=document.getElementById('conMonth').value,
         amount=Number(document.getElementById('conAmount').value),
         date=document.getElementById('conDate').value||new Date().toISOString().slice(0,10),
         file=document.getElementById('conScreenshot').files[0],
+        utr=(document.getElementById('conUtr')?.value||'').trim().toUpperCase(),
         email=(document.getElementById('conEmail')?.value||'').trim();
   if(!amount||amount<1){alert('Enter a valid contribution amount.');return}
   if(!file){alert('Payment screenshot is mandatory. Please upload the payment screenshot before saving.');return}
   if(!file.type.startsWith('image/')){alert('Please upload an image file.');return}
   if(file.size>6*1024*1024){alert('Screenshot is too large. Please use an image under 6 MB.');return}
+
+  // Duplicate UTR / Double-entry Guard
+  if(utr){
+    const dupUtr=(state.payments||[]).find(p=>String(p.utr||'').trim().toUpperCase()===utr);
+    if(dupUtr){
+      alert(`⚠️ Duplicate UTR / Transaction Reference detected!\n\nUTR "${utr}" is already saved for ${dupUtr.memberName} (${dupUtr.month} • ₹${dupUtr.amount}).`);
+      return;
+    }
+  }
+  const dupLikely=(state.payments||[]).find(p=>
+    String(p.memberId)===String(memberId) &&
+    ((p.month===month && Number(p.amount)===amount && p.date===date) || (p.screenshotName && p.screenshotName===file.name))
+  );
+  if(dupLikely){
+    if(!confirm(`⚠️ Possible duplicate entry detected!\n\nA similar payment already exists for ${dupLikely.memberName} (${dupLikely.month} • ₹${dupLikely.amount} on ${dupLikely.date}).\n\nDo you still want to save this contribution?`)) return;
+  }
+
   try{
-    const screenshotData=await readFile(file);
+    const screenshotData=await compressImageForUpload(file);
     const { u, p } = getAdminCreds();
-    const d=await postAction({action:'addContribution',username:u,password:p,memberId,month,amount,date,email,screenshotData,screenshotName:file.name,mimeType:file.type});
-    state={members:d.members||state.members,payments:d.payments||state.payments,expenses:d.expenses||state.expenses};
+    const d=await postAction({action:'addContribution',username:u,password:p,memberId,month,amount,date,utr,email,screenshotData,screenshotName:file.name,mimeType:'image/jpeg'});
+    if(d.newPayment){
+      state.payments=[...(state.payments||[]), d.newPayment];
+    } else if(d.payments){
+      state={members:d.members||state.members,payments:d.payments,expenses:d.expenses||state.expenses};
+    }
     render();
     document.getElementById('conAmount').value='';
     document.getElementById('conScreenshot').value='';
+    if(document.getElementById('conUtr')) document.getElementById('conUtr').value='';
     if(document.getElementById('conEmail')) document.getElementById('conEmail').value='';
     closeAdmin();
 
     const m = state.members.find(x => String(x.id) === String(memberId));
     const receiptNumber = (d.newReceipt && d.newReceipt.id) || ('SVYS-RCPT-' + date.replace(/-/g,'') + '-' + String(Math.floor(Math.random()*900+100)));
-    const memberEmail = email || (m ? findMemberEmailLocally(m.name, m.phone) : '') || 'devotee@gmail.com';
+    const memberEmail = email || (d.newReceipt && d.newReceipt.email) || (m ? findMemberEmailLocally(m.name, m.phone) : '') || 'devotee@gmail.com';
 
     const receiptData = {
       receiptId: receiptNumber,
+      memberId: memberId,
       memberName: m ? m.name : 'Devotee',
       phone: m ? m.phone : '',
       email: memberEmail,
       month: month,
       amount: amount,
-      date: date
+      date: date,
+      utr: utr || 'Verified via Screenshot',
+      paymentMethod: 'UPI / Online',
+      pdfUrl: (d.newReceipt && d.newReceipt.pdfUrl) || ''
     };
 
-    // Open the professional E-Receipt modal immediately!
-    openReceiptModal(receiptData);
-
-    // Auto-trigger WhatsApp receipt
-    if (m && m.phone) {
-      setTimeout(() => {
-        sendActiveReceiptWhatsApp();
-      }, 600);
+    // Show celebratory "Contribution Saved Successfully!" popup with Anime.js burst
+    if (typeof showContributionSavedPopup === 'function') {
+      showContributionSavedPopup(receiptData);
+    } else {
+      openReceiptModal(receiptData);
     }
   }catch(e){alert(e.message)}
+}
+
+function showContributionSavedPopup(receiptData) {
+  const modal = document.getElementById('svysSaveSuccessModal');
+  if (!modal) { openReceiptModal(receiptData); return; }
+  const detailsEl = document.getElementById('svysSuccessDetails');
+  const metaEl = document.getElementById('svysSuccessMeta');
+  const viewBtn = document.getElementById('svysSuccessViewReceiptBtn');
+  if (detailsEl) {
+    detailsEl.textContent = `${receiptData.memberName}'s ${receiptData.month} contribution has been recorded and emailed.`;
+  }
+  if (metaEl) {
+    metaEl.innerHTML = `<span>📅 ${escapeHtml(receiptData.month)}</span><b>₹${Number(receiptData.amount || 0).toLocaleString('en-IN')}</b><span>📧 ${escapeHtml(receiptData.email || 'Receipt Ready')}</span>`;
+  }
+  if (viewBtn) {
+    viewBtn.onclick = function() {
+      closeContributionSavedPopup();
+      openReceiptModal(receiptData);
+    };
+  }
+  modal.classList.add('open');
+
+  // Anime.js confetti burst if available
+  const host = document.getElementById('svysSuccessConfetti');
+  if (host) {
+    host.innerHTML = '';
+    const colors = ['#f3ce78', '#e89b35', '#14845d', '#fff8eb', '#d6a64f'];
+    for (let i = 0; i < 20; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'svys-confetti-dot';
+      dot.style.background = colors[i % colors.length];
+      host.appendChild(dot);
+    }
+    if (window.anime) {
+      window.anime({
+        targets: '#svysSuccessConfetti .svys-confetti-dot',
+        translateX: () => window.anime.random(-130, 130),
+        translateY: () => window.anime.random(-110, 70),
+        scale: [0.4, 1.15, 0],
+        opacity: [1, 1, 0],
+        duration: 1100,
+        easing: 'easeOutExpo'
+      });
+      window.anime({
+        targets: '#svysSaveSuccessModal .svys-success-card',
+        scale: [0.88, 1],
+        opacity: [0, 1],
+        duration: 420,
+        easing: 'easeOutBack'
+      });
+    }
+  }
+}
+
+function closeContributionSavedPopup() {
+  const modal = document.getElementById('svysSaveSuccessModal');
+  if (modal) modal.classList.remove('open');
+}
+
+async function importExistingDataToSheet(){
+  if(!confirm('Import all live members, payments (including December), expenses, and ID cards from your old Google Sheet into the new Google Sheet?')) return;
+  try{
+    if(typeof showSvysLoader==='function') showSvysLoader();
+    let seed = window.SVYS_INITIAL_DATA || {};
+    // Try fetching the absolute latest live data from the old sheet endpoint first
+    try{
+      const oldRes = await fetch('https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec?t=' + Date.now());
+      if(oldRes.ok){
+        const oldJson = await oldRes.json();
+        if(oldJson && Array.isArray(oldJson.members) && oldJson.members.length){
+          seed = oldJson;
+        }
+      }
+    }catch(fetchErr){
+      console.warn('Old endpoint fetch note, using sourceSheetId/cached seed:', fetchErr?.message);
+    }
+
+    const { u, p } = getAdminCreds();
+    const d = await postAction({
+      action: 'seedDatabase',
+      username: u,
+      password: p,
+      sourceSheetId: '1kGaG5z3JcVIWbcipCYtKb9pD3hMNlMc4n_vRRk8aNGQ',
+      members: seed.members || [],
+      payments: seed.payments || [],
+      expenses: seed.expenses || [],
+      idCards: seed.idCards || {}
+    });
+    state = {
+      members: d.members || state.members,
+      payments: d.payments || state.payments,
+      expenses: d.expenses || state.expenses,
+      idCards: d.idCards || state.idCards
+    };
+    render();
+    alert(`✓ Loaded ${state.members.length} members, ${state.payments.length} payments, and ${(state.expenses||[]).length} expenses into your new Google Sheet!`);
+  }catch(e){
+    alert('Import error: ' + e.message);
+  }finally{
+    if(typeof hideSvysLoader==='function') hideSvysLoader();
+  }
 }
 
 async function saveMember(){
@@ -3177,64 +3460,71 @@ function startCountdown() {
   window.__cdTimerInterval = setInterval(update, 1000);
 }
 
-/* Option 5: Admin Bulk WhatsApp Reminders (Previous & Current Months) */
+/* Option 5: Dynamic Month-Aware Admin WhatsApp Reminders */
+function getElapsedFestivalMonths() {
+  const calMonth = new Date().toLocaleString('en-US', { month: 'long' });
+  const idx = MONTHS.findIndex(x => x[0] === calMonth);
+  const endIdx = idx >= 0 ? idx : Math.min(2, MONTHS.length - 1);
+  return MONTHS.slice(0, endIdx + 1);
+}
+
 function renderAdminReminders() {
-  const filter = document.getElementById('reminderFilterSelect')?.value || 'all';
+  const selectEl = document.getElementById('reminderFilterSelect');
+  const prevFilter = selectEl?.value || 'all';
   const listEl = document.getElementById('adminRemindersList');
   const countEl = document.getElementById('reminderSummaryCount');
   if (!listEl) return;
 
-  const targetYear = expectedYear();
-  const upiId = (CONFIG.UPI_ID || '9390266268@upi').trim();
-  const payeeName = (CONFIG.UPI_NAME || 'THAMMINENI REVANTH').trim();
+  const elapsedMonths = getElapsedFestivalMonths();
+  const firstMonthName = elapsedMonths[0][0].slice(0, 3);
+  const lastMonthName = elapsedMonths[elapsedMonths.length - 1][0].slice(0, 3);
 
-  // Active tracking months
-  const octMin = 200;
-  const novMin = 200;
+  // Dynamically populate month options in chronological order (including December, etc.)
+  if (selectEl) {
+    const options = [
+      `<option value="all">📋 All Unpaid Members (${firstMonthName} – ${lastMonthName})</option>`,
+      ...elapsedMonths.map(([mName]) => `<option value="month:${mName}">⏳ ${mName} Unpaid Members</option>`),
+      `<option value="multi">⚠️ Multiple Months Unpaid (2+ Months Due)</option>`,
+      `<option value="paid">✓ Fully Paid / Up-to-Date</option>`
+    ];
+    selectEl.innerHTML = options.join('');
+    const hasPrev = Array.from(selectEl.options).some(o => o.value === prevFilter);
+    selectEl.value = hasPrev ? prevFilter : 'all';
+  }
+  const filter = selectEl?.value || 'all';
 
   let membersData = state.members.map(m => {
     const ps = memberPayments(m);
     const totalPaid = ps.reduce((s, p) => s + Number(p.amount || 0), 0);
-    const overallDue = Math.max(0, targetYear - totalPaid);
 
-    // October (Previous Month)
-    const octPaid = ps.filter(p => p.month === 'October').reduce((s, p) => s + Number(p.amount || 0), 0);
-    const octDue = Math.max(0, octMin - octPaid);
-    const hasPrevDue = octDue > 0;
+    const monthDues = elapsedMonths.map(([mName, mMin]) => {
+      const paid = ps.filter(p => p.month === mName).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const due = Math.max(0, mMin - paid);
+      return { name: mName, min: mMin, paid, due };
+    });
 
-    // November (Current Month)
-    const novPaid = ps.filter(p => p.month === 'November').reduce((s, p) => s + Number(p.amount || 0), 0);
-    const novDue = Math.max(0, novMin - novPaid);
-    const hasCurDue = novDue > 0;
-
-    // Total elapsed due (October + November)
-    const totalElapsedDue = octDue + novDue;
+    const unpaidMonths = monthDues.filter(md => md.due > 0);
+    const totalElapsedDue = unpaidMonths.reduce((s, md) => s + md.due, 0);
 
     return {
       m,
       totalPaid,
-      overallDue,
-      octPaid,
-      octDue,
-      novPaid,
-      novDue,
-      hasPrevDue,
-      hasCurDue,
+      monthDues,
+      unpaidMonths,
       totalElapsedDue
     };
   });
 
   let filtered = [];
   if (filter === 'all') {
-    filtered = membersData.filter(d => d.hasPrevDue || d.hasCurDue);
-  } else if (filter === 'previous') {
-    filtered = membersData.filter(d => d.hasPrevDue);
-  } else if (filter === 'current') {
-    filtered = membersData.filter(d => d.hasCurDue);
-  } else if (filter === 'both') {
-    filtered = membersData.filter(d => d.hasPrevDue && d.hasCurDue);
+    filtered = membersData.filter(d => d.totalElapsedDue > 0);
+  } else if (filter.startsWith('month:')) {
+    const targetMonth = filter.slice(6);
+    filtered = membersData.filter(d => d.unpaidMonths.some(um => um.name === targetMonth));
+  } else if (filter === 'multi') {
+    filtered = membersData.filter(d => d.unpaidMonths.length >= 2);
   } else if (filter === 'paid') {
-    filtered = membersData.filter(d => !d.hasPrevDue && !d.hasCurDue);
+    filtered = membersData.filter(d => d.totalElapsedDue === 0);
   }
 
   if (countEl) {
@@ -3251,45 +3541,46 @@ function renderAdminReminders() {
   const adminBadgeEl = document.getElementById('monthAdminStatusBadge');
   if(adminBadgeEl){
     adminBadgeEl.innerHTML = isAdmin ? `
-      <span style="display:inline-flex;align-items:center;gap:6px">
-        <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
-        <button type="button" class="btn soft" style="font-size:11px;padding:3px 8px;color:var(--red);border-color:rgba(217,83,79,0.3)" onclick="adminSignOut()">🚪 Logout</button>
-      </span>
+      <span style="font-size:11px;background:#0f766e1f;color:#0f766e;border:1px solid #0f766e44;padding:3px 8px;border-radius:20px;font-weight:700">🛡️ Admin Active</span>
     ` : '';
   }
 
   listEl.innerHTML = filtered.map(item => {
     const isDue = item.totalElapsedDue > 0;
+    const payNowUrl = `https://srivinayakayuvasena.vercel.app/?action=pay&amount=${item.totalElapsedDue}`;
 
-    // Compose polite WhatsApp text listing past & current months
-    let duesText = '';
-    if (item.hasPrevDue) duesText += `• October (Past Month Due): ₹${item.octDue}\n`;
-    if (item.hasCurDue) duesText += `• November (Current Month Due): ₹${item.novDue}\n`;
+    const breakdownLines = item.unpaidMonths
+      .map(um => `• ${um.name}: ₹${um.due}`)
+      .join('\n');
 
     const cleanPhone = String(item.m.phone||'').replace(/\D/g,'').slice(-10);
     const msg = encodeURIComponent(
-      `🚩 *SRI VINAYAKA YUVASENA - PAYMENT REMINDER* 🚩\n\n` +
+      `🚩 *SRI VINAYAKA YUVASENA*\n` +
+      `Your monthly Utsav savings reminder 🙏\n\n` +
       `Dear *${item.m.name}*,\n` +
-      `Greetings from Sri Vinayaka Yuvasena! Here is your current contribution status:\n\n` +
-      duesText +
-      `• Total Pending Due: *₹${item.totalElapsedDue}*\n\n` +
-      `Pay online & view dashboard: https://srivinayakayuvasena.vercel.app/\n` +
-      `Ganapathi Bappa Morya! 🙏`
+      `Your contribution for the 2026–2027 Ganesh Mahotsav is pending:\n\n` +
+      `*Pending Breakdown:*\n` +
+      `${breakdownLines}\n` +
+      `💰 *Total Due: ₹${item.totalElapsedDue}*\n\n` +
+      `👉 *Pay Now:*\n` +
+      `${payNowUrl}`
     );
     const waUrl = cleanPhone.length === 10 ? `https://wa.me/91${cleanPhone}?text=${msg}` : '#';
+
+    const badgesHtml = isDue
+      ? item.unpaidMonths.map((um, idx) => `<span class="${idx === item.unpaidMonths.length - 1 ? 'badge-cur-due' : 'badge-prev-due'}">⏳ ${escapeHtml(um.name)} Unpaid (₹${um.due})</span>`).join('')
+      : `<span class="badge-ok">✓ Up-to-Date (₹${item.totalPaid})</span>`;
 
     return `
       <div class="reminder-card-item">
         <div class="reminder-member-info">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <b>${escapeHtml(item.m.name)}</b>
-            ${item.hasPrevDue ? `<span class="badge-prev-due">⏳ October Unpaid (₹${item.octDue})</span>` : ''}
-            ${item.hasCurDue ? `<span class="badge-cur-due">⏳ November Unpaid (₹${item.novDue})</span>` : ''}
-            ${(!item.hasPrevDue && !item.hasCurDue) ? `<span class="badge-ok">✓ Up-to-Date (₹${item.totalPaid})</span>` : ''}
+            ${badgesHtml}
           </div>
           <small>📱 ${escapeHtml(item.m.phone || '—')} • Paid so far: ₹${item.totalPaid}</small>
           <div style="margin-top:4px;font-size:12px;font-weight:700;color:var(--maroon)">
-            ${isDue ? `Total Due (Oct + Nov): ₹${item.totalElapsedDue}` : 'All past & current dues cleared'}
+            ${isDue ? `Total Due (${item.unpaidMonths.map(x => x.name.slice(0, 3)).join(' + ')}): ₹${item.totalElapsedDue}` : 'All past & current dues cleared'}
           </div>
         </div>
         <div>
@@ -3312,49 +3603,38 @@ function renderAdminReminders() {
 function copyPendingGroupSummary() {
   const upiId = (CONFIG.UPI_ID || '9390266268@upi').trim();
   const payeeName = (CONFIG.UPI_NAME || 'THAMMINENI REVANTH').trim();
+  const elapsedMonths = getElapsedFestivalMonths();
 
-  // Find October unpaid members
-  const octUnpaid = state.members.map(m => {
-    const ps = memberPayments(m);
-    const paid = ps.filter(p => p.month === 'October').reduce((s, p) => s + Number(p.amount || 0), 0);
-    const due = Math.max(0, 200 - paid);
-    return { name: m.name, phone: m.phone, due };
-  }).filter(x => x.due > 0);
+  let text = `🚩 *SRI VINAYAKA YUVASENA - MONTHLY CONTRIBUTION UPDATE* 🚩\n\n`;
+  let anyPending = false;
 
-  // Find November unpaid members
-  const novUnpaid = state.members.map(m => {
-    const ps = memberPayments(m);
-    const paid = ps.filter(p => p.month === 'November').reduce((s, p) => s + Number(p.amount || 0), 0);
-    const due = Math.max(0, 200 - paid);
-    return { name: m.name, phone: m.phone, due };
-  }).filter(x => x.due > 0);
+  elapsedMonths.forEach(([mName, mMin]) => {
+    const unpaid = state.members.map(m => {
+      const ps = memberPayments(m);
+      const paid = ps.filter(p => p.month === mName).reduce((s, p) => s + Number(p.amount || 0), 0);
+      const due = Math.max(0, mMin - paid);
+      return { name: m.name, due };
+    }).filter(x => x.due > 0);
 
-  if (!octUnpaid.length && !novUnpaid.length) {
-    alert('All members are fully up to date for October and November! 🎉');
+    if (unpaid.length) {
+      anyPending = true;
+      text += `📋 *${mName} Unpaid Members:*\n`;
+      text += unpaid.map((x, i) => `${i + 1}. ${x.name} - ₹${x.due}`).join('\n') + `\n\n`;
+    } else {
+      text += `✓ ${mName} collection completed for all members! 🙏\n\n`;
+    }
+  });
+
+  if (!anyPending) {
+    alert('All members are fully up to date for all elapsed months! 🎉');
     return;
   }
 
-  let text = `🚩 *SRI VINAYAKA YUVASENA - MONTHLY CONTRIBUTION UPDATE* 🚩\n\n`;
-
-  if (octUnpaid.length) {
-    text += `📋 *October Unpaid Members:*\n`;
-    text += octUnpaid.map((x, i) => `${i + 1}. ${x.name} - ₹${x.due}`).join('\n') + `\n\n`;
-  } else {
-    text += `✓ October collection completed for all members! 🙏\n\n`;
-  }
-
-  if (novUnpaid.length) {
-    text += `📋 *November Unpaid Members:*\n`;
-    text += novUnpaid.map((x, i) => `${i + 1}. ${x.name} - ₹${x.due}`).join('\n') + `\n\n`;
-  } else {
-    text += `✓ November collection completed for all members! 🙏\n\n`;
-  }
-
-  text += `💳 *UPI ID:* ${upiId} (${payeeName})\nPlease pay your contribution at the earliest and share the screenshot in the group. Thank you! 🙏`;
+  text += `👉 *Pay Now:* https://srivinayakayuvasena.vercel.app/?action=pay\n💳 *UPI ID:* ${upiId} (${payeeName})\nThank you! 🙏`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
-      alert('📋 Copied full pending report (Previous & Current months) to clipboard! You can paste it into the WhatsApp group.');
+      alert('📋 Copied full pending report to clipboard! You can paste it into the WhatsApp group.');
     }).catch(() => prompt('Copy pending summary:', text));
   } else {
     prompt('Copy pending summary:', text);
@@ -3408,10 +3688,17 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// When opened via notification click with query param (?action=openChat)
-if (window.location.search.includes('action=openChat')) {
+// Direct Pay Now deep-link (?action=pay&amount=...)
+if (window.location.search.includes('action=pay')) {
   window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => { if (typeof openGroupChatModal === 'function') openGroupChatModal(); }, 500);
+    setTimeout(() => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const amt = Number(params.get('amount') || 0);
+        if (typeof setUpiAmount === 'function' && amt > 0) setUpiAmount(amt);
+        if (typeof openUpiModal === 'function') openUpiModal();
+      } catch(e){}
+    }, 350);
   });
 }
 
@@ -4199,24 +4486,672 @@ async function subscribeDevicePushNotifications() {
 }
 
 /* ============================================================
-   IN-APP PHOTO GALLERY & GOOGLE PHOTOS INTEGRATION
+   ADMIN EMAIL REMINDERS (1st, 4th, 5th & CUSTOM EMAIL)
    ============================================================ */
-/* ============================================================
-   FESTIVAL PHOTO GALLERY (COMING SOON)
-   ============================================================ */
-function openGalleryComingSoon() {
-  const modal = document.getElementById('galleryModal');
-  if (modal) modal.classList.add('open');
+function getEmailReminderSelectedDay() {
+  const sel = document.getElementById('emailReminderDaySelect');
+  const v = sel ? sel.value : '';
+  return (!v || v === 'auto') ? new Date().getDate() : Number(v);
 }
 
+function getEmailDayToneLabel(dayNum) {
+  if (dayNum === 5) return '🚨 5th of Month — Final Due Today';
+  if (dayNum === 4) return '⏳ 4th of Month — Due Tomorrow';
+  if (dayNum === 1) return '🗓️ 1st of Month — New Month Reminder';
+  return '⚠️ Late Payment — Overdue Reminder';
+}
+
+function getReminderEmailMessageDetails(dayNum, name, unpaidMonths, totalDue) {
+  const monthNames = (unpaidMonths || []).map(u => u.name).join(', ');
+  let toneTitle = 'Late Payment • Overdue Contribution Reminder';
+  let toneLine = `Your Utsav contribution for ${monthNames || 'this month'} is currently overdue past the 5th due date. To help the Sri Vinayaka Yuvasena committee stay on schedule with festival preparations and expense planning, please clear your pending balance at the earliest using the Pay Now button below.`;
+  if (dayNum === 1) {
+    toneTitle = '1st of the Month • New Cycle Reminder';
+    toneLine = `A new month has begun! With Lord Ganesha's blessings, please complete your ${monthNames || 'monthly'} Utsav contribution for the 2026–2027 Sri Vinayaka Chavithi celebrations on or before the 5th. Timely contributions help our committee plan the mandapam, pooja, and annadanam arrangements smoothly.`;
+  } else if (dayNum === 4) {
+    toneTitle = '4th of the Month • Friendly Reminder';
+    toneLine = `Gentle reminder: tomorrow is the 5th due date for your ${monthNames || 'monthly'} Utsav contribution. Completing your payment today helps our committee keep all 2026–2027 Ganesh Mahotsav accounts up to date without last-minute rush. Thank you for your continued support!`;
+  } else if (dayNum === 5) {
+    toneTitle = '5th of the Month • Final Due-Date Reminder';
+    toneLine = `Today is the 5th — the final due date for your ${monthNames || 'monthly'} Utsav contribution! Please complete your pending contribution today using the Pay Now button below so your account stays up to date and your official PDF receipt is generated immediately.`;
+  }
+  const subject = `[SVYS] Contribution Reminder (${dayNum===5?'Final Due Today':dayNum===4?'Due Tomorrow':dayNum===1?'1st Monthly Reminder':'Late Payment'}) • ₹${totalDue}`;
+  const monthsLines = (unpaidMonths || []).map(u => `• ${u.name}: ₹${u.due}`).join('\n');
+  const payUrl = `https://srivinayakayuvasena.vercel.app/?action=pay&amount=${encodeURIComponent(totalDue)}`;
+  const bodyText = `|| SRI VINAYAKA PRASANNA ||\nSRI VINAYAKA YUVASENA (${toneTitle})\n\nDear ${name},\n${toneLine}\n\nPending Months:\n${monthsLines}\nTotal Due: ₹${totalDue}\n\n💳 Pay Now: ${payUrl}`;
+  return { toneTitle, toneLine, subject, bodyText, payUrl };
+}
+
+function renderAdminEmailReminders() {
+  const listEl = document.getElementById('adminEmailRemindersList');
+  const sumEl = document.getElementById('emailReminderSummary');
+  if (!listEl) return;
+
+  const dayNum = getEmailReminderSelectedDay();
+  const elapsedMonths = getElapsedFestivalMonths();
+
+  const unpaidMembers = state.members.map(m => {
+    const ps = memberPayments(m);
+    const unpaid = elapsedMonths.map(([mName, mMin]) => {
+      const paid = ps.filter(p => p.month === mName).reduce((s, p) => s + Number(p.amount || 0), 0);
+      return { name: mName, due: Math.max(0, mMin - paid) };
+    }).filter(x => x.due > 0);
+    const totalDue = unpaid.reduce((s, x) => s + x.due, 0);
+    return { m, unpaid, totalDue };
+  }).filter(x => x.totalDue > 0);
+
+  if (sumEl) {
+    const withEmail = unpaidMembers.filter(x => String(x.m.email || '').includes('@')).length;
+    sumEl.textContent = `${getEmailDayToneLabel(dayNum)} • ${unpaidMembers.length} unpaid member${unpaidMembers.length === 1 ? '' : 's'} (${withEmail} with email on file)`;
+  }
+
+  if (!unpaidMembers.length) {
+    listEl.innerHTML = '<div class="sub" style="padding:16px;text-align:center">✓ All members are completely up-to-date! No pending email reminders.</div>';
+    return;
+  }
+
+  listEl.innerHTML = unpaidMembers.map(({ m, unpaid, totalDue }) => {
+    const email = String(m.email || '').trim();
+    const hasEmail = email.includes('@');
+    const tags = unpaid.map(u => `<span class="svys-rem-pill">${escapeHtml(u.name)}: ₹${u.due}</span>`).join(' ');
+    return `<div class="svys-rem-row">
+      <div class="svys-rem-info">
+        <div class="svys-rem-name">${escapeHtml(m.name)}</div>
+        <div class="svys-rem-meta">${hasEmail ? `📧 ${escapeHtml(email)}` : '⚠️ No email on file'} • Due: <strong>₹${totalDue}</strong></div>
+        <div class="svys-rem-tags">${tags}</div>
+      </div>
+      <div class="svys-rem-actions">
+        <button type="button" class="btn ${hasEmail ? 'gold' : 'soft'}" style="font-size:12px;padding:8px 14px" onclick="sendSingleUnpaidEmail('${escapeHtml(String(m.id))}')">
+          📧 ${hasEmail ? `Send (₹${totalDue})` : 'Enter Email'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function sendSingleUnpaidEmail(memberId) {
+  const m = state.members.find(x => String(x.id) === String(memberId));
+  if (!m) return;
+  let toEmail = String(m.email || '').trim();
+  if (!toEmail || !toEmail.includes('@')) {
+    const entered = prompt(`Enter email address for ${m.name}:`, '');
+    if (!entered || !entered.includes('@')) return;
+    toEmail = entered.trim();
+  }
+  const daySel = document.getElementById('emailReminderDaySelect')?.value || '';
+  const dayNum = getEmailReminderSelectedDay();
+  const elapsedMonths = getElapsedFestivalMonths();
+  const ps = memberPayments(m);
+  const unpaid = elapsedMonths.map(([mName, mMin]) => {
+    const paid = ps.filter(p => p.month === mName).reduce((s, p) => s + Number(p.amount || 0), 0);
+    return { name: mName, due: Math.max(0, mMin - paid) };
+  }).filter(x => x.due > 0);
+  const totalDue = unpaid.reduce((s, x) => s + x.due, 0);
+  const preview = getReminderEmailMessageDetails(dayNum, m.name, unpaid, totalDue);
+
+  if (!confirm(`Confirm sending email to ${m.name} (${toEmail})?\n\nSubject: ${preview.subject}\n\n${preview.bodyText}`)) return;
+
+  const creds = getAdminCreds();
+  showSvysLoader();
+  try {
+    const res = await postAction({
+      action: 'sendEmailReminders',
+      ...creds,
+      mode: 'single',
+      memberId: m.id,
+      toEmail,
+      dayOverride: daySel ? Number(daySel) : ''
+    });
+    hideSvysLoader();
+    if (res && res.sentCount > 0) {
+      alert(`✓ Reminder email sent to ${m.name} (${toEmail})!`);
+    } else {
+      alert('No email sent. ' + (res?.errors?.join(', ') || 'Member may have ₹0 due.'));
+    }
+  } catch (err) {
+    hideSvysLoader();
+    alert('Failed to send email: ' + (err?.message || err));
+  }
+}
+
+async function sendAllUnpaidEmails() {
+  const daySel = document.getElementById('emailReminderDaySelect')?.value || '';
+  const dayNum = getEmailReminderSelectedDay();
+  const elapsedMonths = getElapsedFestivalMonths();
+  const preview = getReminderEmailMessageDetails(dayNum, '<Member Name>', [{ name: elapsedMonths[elapsedMonths.length - 1][0], due: elapsedMonths[elapsedMonths.length - 1][1] }], elapsedMonths[elapsedMonths.length - 1][1]);
+  if (!confirm(`Confirm sending reminder emails to ALL unpaid members?\n\nSubject: ${preview.subject}\n\n${preview.bodyText}`)) return;
+  const creds = getAdminCreds();
+  showSvysLoader();
+  try {
+    const res = await postAction({
+      action: 'sendEmailReminders',
+      ...creds,
+      mode: 'all',
+      dayOverride: daySel ? Number(daySel) : ''
+    });
+    hideSvysLoader();
+    const errTxt = (res?.errors && res.errors.length) ? `\nErrors: ${res.errors.join('; ')}` : '';
+    alert(`✓ Sent ${res?.sentCount || 0} email(s). Skipped ${res?.skippedCount || 0} (no email).${errTxt}`);
+  } catch (err) {
+    hideSvysLoader();
+    alert('Bulk email failed: ' + (err?.message || err));
+  }
+}
+
+async function enableAutoEmailSchedule() {
+  if (!confirm('Enable automatic Apps Script email reminders on the 1st, 4th, and 5th of every month at 9:00 AM?')) return;
+  const creds = getAdminCreds();
+  showSvysLoader();
+  try {
+    const res = await postAction({ action: 'setupEmailReminderSchedule', ...creds });
+    hideSvysLoader();
+    alert(res?.message || '✓ Auto email schedule enabled for the 1st, 4th, and 5th of every month.');
+  } catch (err) {
+    hideSvysLoader();
+    alert('Could not enable auto schedule: ' + (err?.message || err));
+  }
+}
+
+async function sendCustomEmailFromAdmin() {
+  const toEmail = (document.getElementById('customEmailTo')?.value || '').trim();
+  const subject = (document.getElementById('customEmailSubject')?.value || '').trim() || 'Message from Sri Vinayaka Yuvasena';
+  const message = (document.getElementById('customEmailBody')?.value || '').trim();
+  const includePayBtn = !!document.getElementById('customEmailIncludePay')?.checked;
+  const payAmount = Number(document.getElementById('customEmailPayAmount')?.value || 0);
+
+  if (!toEmail || !toEmail.includes('@')) {
+    alert('Please enter a valid recipient email address.');
+    return;
+  }
+  if (!message) {
+    alert('Please enter a message.');
+    return;
+  }
+
+  const payLine = includePayBtn ? `\n\n💳 Pay Now: https://srivinayakayuvasena.vercel.app/?action=pay${payAmount>0?('&amount='+payAmount):''}` : '';
+  if (!confirm(`Confirm sending custom email?\n\nTo: ${toEmail}\nSubject: ${subject}\n\n${message}${payLine}`)) return;
+
+  const creds = getAdminCreds();
+  showSvysLoader();
+  try {
+    await postAction({
+      action: 'sendEmailReminders',
+      ...creds,
+      mode: 'custom',
+      toEmail,
+      subject,
+      message,
+      includePayBtn,
+      payAmount
+    });
+    hideSvysLoader();
+    alert(`✓ Custom email sent to ${toEmail}!`);
+    document.getElementById('customEmailTo').value = '';
+    document.getElementById('customEmailSubject').value = '';
+    document.getElementById('customEmailBody').value = '';
+  } catch (err) {
+    hideSvysLoader();
+    alert('Failed to send custom email: ' + (err?.message || err));
+  }
+}
+
+/* ============================================================
+   YEAR-WISE GOOGLE DRIVE PHOTO GALLERY & LIGHTBOX
+   ============================================================ */
+const SVYS_GALLERY_CACHE_KEY = 'SVYS_GALLERY_CACHE_V2';
+const SVYS_PREDEFINED_GALLERY = [
+  { year: '2026', count: 0, coverUrl: '', photos: [] },
+  { year: '2025', count: 0, coverUrl: '', photos: [] },
+  { year: '2024', count: 0, coverUrl: '', photos: [] },
+  { year: '2023', count: 0, coverUrl: '', photos: [] },
+  { year: '2022', count: 0, coverUrl: '', photos: [] },
+  { year: '2021', count: 0, coverUrl: '', photos: [] },
+  { year: '2020', count: 0, coverUrl: '', photos: [] },
+  { year: '2019', count: 0, coverUrl: '', photos: [] }
+];
+let svysGalleryData = null;
+let svysGalleryLoadedOnce = false;
+let svysGalleryActiveYear = 'ALL';
+let svysGalleryFilteredPhotos = [];
+let svysLightboxIndex = 0;
+let svysSlideshowTimer = null;
+
+try {
+  const cached = localStorage.getItem(SVYS_GALLERY_CACHE_KEY);
+  if (cached) {
+    const parsed = JSON.parse(cached);
+    if (Array.isArray(parsed) && parsed.length) svysGalleryData = parsed;
+  }
+} catch (e) {}
+
 function openGalleryModal() {
-  openGalleryComingSoon();
+  const modal = document.getElementById('galleryModal');
+  if (modal) modal.classList.add('open');
+  loadDriveGallery(false);
+}
+
+function openGalleryComingSoon() {
+  openGalleryModal();
 }
 
 function closeGalleryModal() {
   const modal = document.getElementById('galleryModal');
   if (modal) modal.classList.remove('open');
+  stopGallerySlideshow();
 }
+
+async function loadDriveGallery(force) {
+  const grid = document.getElementById('galleryPhotoGrid');
+  if (!grid) return;
+
+  // Instant render from memory/localStorage cache
+  if (!svysGalleryData) svysGalleryData = SVYS_PREDEFINED_GALLERY;
+  if (!grid.dataset.renderedOnce || force) {
+    renderGalleryYearTabs();
+    renderGalleryGrid();
+    grid.dataset.renderedOnce = '1';
+  }
+
+  // Load from Drive only once per session unless user explicitly clicks Refresh
+  if (svysGalleryLoadedOnce && !force) return;
+
+  try {
+    const res = await postAction({ action: 'getGallery', force: !!force });
+    if (res && res.ok && Array.isArray(res.folders)) {
+      svysGalleryData = res.folders;
+      svysGalleryLoadedOnce = true;
+      try { localStorage.setItem(SVYS_GALLERY_CACHE_KEY, JSON.stringify(svysGalleryData)); } catch (e) {}
+      renderGalleryYearTabs();
+      renderGalleryGrid();
+      grid.dataset.renderedOnce = '1';
+    }
+  } catch (err) {
+    if (!svysGalleryData || !svysGalleryData.some(f => f.photos && f.photos.length)) {
+      grid.innerHTML = `<div class="svys-gallery-empty">
+        <div style="font-size:28px;margin-bottom:8px">📂</div>
+        <strong>Could not load Drive photos yet.</strong>
+        <div style="font-size:12px;margin-top:6px;opacity:.8">${escapeHtml(err?.message || 'Make sure apps-script.gs is re-deployed and the Drive folder is accessible.')}</div>
+        <a class="btn gold" style="margin-top:14px;display:inline-flex" href="https://drive.google.com/drive/folders/1T5Sxa9DftmiKynLgVLy6EwkTuWuKaNNk?usp=sharing" target="_blank" rel="noopener">Open Drive Folder ↗</a>
+      </div>`;
+    }
+  }
+}
+
+// Prefetch gallery once after page load for instant opening
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (svysGalleryLoadedOnce) return;
+    postAction({ action: 'getGallery' }).then(res => {
+      if (res && res.ok && Array.isArray(res.folders)) {
+        svysGalleryData = res.folders;
+        svysGalleryLoadedOnce = true;
+        try { localStorage.setItem(SVYS_GALLERY_CACHE_KEY, JSON.stringify(svysGalleryData)); } catch (e) {}
+      }
+    }).catch(() => {});
+  }, 1400);
+});
+
+function toggleGalleryUploadBox() {
+  const box = document.getElementById('galleryUploadBox');
+  if (!box) return;
+  const show = box.style.display === 'none' || !box.style.display;
+  box.style.display = show ? 'block' : 'none';
+  if (show) populateGalleryUploadYears();
+}
+
+function populateGalleryUploadYears() {
+  const sel = document.getElementById('galleryUploadYear');
+  if (!sel) return;
+  const years = (svysGalleryData || SVYS_PREDEFINED_GALLERY).map(f => f.year);
+  const curYear = String(new Date().getFullYear());
+  if (!years.includes(curYear)) years.unshift(curYear);
+  sel.innerHTML = years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+  if (svysGalleryActiveYear && svysGalleryActiveYear !== 'ALL' && years.includes(svysGalleryActiveYear)) {
+    sel.value = svysGalleryActiveYear;
+  }
+}
+
+async function uploadGalleryMediaFiles() {
+  const fileEl = document.getElementById('galleryUploadFiles');
+  const yearEl = document.getElementById('galleryUploadYear');
+  const statusEl = document.getElementById('galleryUploadStatus');
+  const files = fileEl ? Array.from(fileEl.files || []) : [];
+  if (!files.length) {
+    alert('Please choose at least one photo or video to upload.');
+    return;
+  }
+  const year = yearEl ? yearEl.value : String(new Date().getFullYear());
+  for (const f of files) {
+    if (!f.type.startsWith('image/') && !f.type.startsWith('video/')) {
+      alert(`Unsupported file "${f.name}". Please select only images or videos.`);
+      return;
+    }
+    if (f.size > 25 * 1024 * 1024) {
+      alert(`"${f.name}" is over 25 MB. Please upload files under 25 MB here (or upload larger videos directly in Drive).`);
+      return;
+    }
+  }
+
+  showSvysLoader();
+  let uploaded = 0;
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (statusEl) statusEl.textContent = `Uploading ${i + 1}/${files.length}: ${f.name}…`;
+      const fileData = await readFile(f);
+      const res = await postAction({
+        action: 'uploadGalleryMedia',
+        year,
+        fileName: f.name,
+        mimeType: f.type,
+        fileData
+      });
+      if (!res || !res.ok) throw new Error(res?.error || 'Upload failed');
+      uploaded++;
+    }
+    if (fileEl) fileEl.value = '';
+    if (statusEl) statusEl.textContent = `✓ Uploaded ${uploaded} file${uploaded === 1 ? '' : 's'} to ${year}!`;
+    svysGalleryActiveYear = year;
+    await loadDriveGallery(true);
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `⚠️ ${err?.message || err}`;
+    alert('Upload failed: ' + (err?.message || err));
+  } finally {
+    hideSvysLoader();
+  }
+}
+
+function renderGalleryYearTabs() {
+  const tabs = document.getElementById('galleryYearTabs');
+  if (!tabs || !svysGalleryData) return;
+  const totalCount = svysGalleryData.reduce((s, f) => s + (f.photos ? f.photos.length : 0), 0);
+  const pills = [
+    `<button type="button" class="svys-year-pill ${svysGalleryActiveYear === 'ALL' ? 'active' : ''}" onclick="selectGalleryYear('ALL')">All Years <span>${totalCount}</span></button>`,
+    ...svysGalleryData.map(f =>
+      `<button type="button" class="svys-year-pill ${svysGalleryActiveYear === f.year ? 'active' : ''}" onclick="selectGalleryYear('${escapeHtml(f.year)}')">${escapeHtml(f.year)} <span>${f.photos.length}</span></button>`
+    )
+  ];
+  tabs.innerHTML = pills.join('');
+}
+
+function selectGalleryYear(year) {
+  svysGalleryActiveYear = year;
+  stopGallerySlideshow();
+  renderGalleryYearTabs();
+  renderGalleryGrid();
+}
+
+let svysGalleryMediaType = 'all';
+let svysLightboxZoomed = false;
+
+function setGalleryMediaType(type, btn) {
+  svysGalleryMediaType = type || 'all';
+  document.querySelectorAll('#galleryTypePills .svys-type-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGalleryGrid();
+}
+
+function svysDriveImgFallback(img, fileId) {
+  const step = Number(img.dataset.fbStep || 0);
+  if (!fileId) return;
+  if (step === 0) {
+    img.dataset.fbStep = '1';
+    setTimeout(() => { img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1000`; }, 180);
+  } else if (step === 1) {
+    img.dataset.fbStep = '2';
+    setTimeout(() => { img.src = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w800`; }, 420);
+  } else if (step === 2) {
+    img.dataset.fbStep = '3';
+    setTimeout(() => { img.src = `https://drive.google.com/uc?export=view&id=${encodeURIComponent(fileId)}`; }, 700);
+  } else {
+    img.onerror = null;
+    img.style.opacity = '0';
+    const card = img.closest('.svys-gallery-card');
+    if (card) card.classList.add('img-fallback-ready');
+  }
+}
+
+function renderGalleryGrid() {
+  const grid = document.getElementById('galleryPhotoGrid');
+  if (!grid || !svysGalleryData) return;
+
+  // In "ALL" view (and mediaType === 'all'), show Year Album Cover Cards with Cover Photo + Year Number
+  if (svysGalleryActiveYear === 'ALL' && svysGalleryMediaType === 'all') {
+    svysGalleryFilteredPhotos = svysGalleryData.flatMap(f => f.photos || []);
+    if (!svysGalleryData.length) {
+      grid.innerHTML = `<div class="svys-gallery-empty">
+        <div style="font-size:30px;margin-bottom:8px">🖼️</div>
+        <strong>No year folders found yet.</strong>
+        <div style="font-size:12px;margin-top:6px;opacity:.8">Add year folders (e.g. 2025, 2026) with images inside the Google Drive folder and click ↻ Refresh.</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = svysGalleryData.map((f, i) => {
+      const cover = (f.photos || []).find(p => p.type === 'image' && /^cover/i.test(p.name))
+        || (f.photos || []).find(p => p.type === 'image')
+        || (f.photos || [])[0];
+      const coverSrc = f.coverUrl || (cover ? cover.thumbUrl : '');
+      const coverId = f.coverId || (cover ? cover.id : '');
+      const count = f.photos ? f.photos.length : (f.count || 0);
+      const countLabel = count === 1 ? '1 Memory' : `${count} Memories`;
+      return `
+        <button type="button" class="svys-gallery-card svys-year-cover-card ${count ? 'has-items' : 'is-empty'}" style="--svys-idx:${i}" onclick="selectGalleryYear('${escapeHtml(f.year)}')" aria-label="Open ${escapeHtml(f.year)} album">
+          <div class="svys-year-cover-bg"></div>
+          ${coverSrc
+            ? `<img class="svys-year-cover-img" src="${escapeHtml(coverSrc)}" alt="" loading="lazy" style="opacity:0" onload="this.style.opacity='1'" onerror="svysDriveImgFallback(this,'${escapeHtml(coverId)}')" />`
+            : ''}
+          <div class="svys-year-cover-scrim">
+            <div class="svys-year-cover-mid">
+              <div class="svys-year-cover-number">${escapeHtml(f.year)}</div>
+              <div class="svys-year-cover-sub">Ganesh Mahotsav</div>
+            </div>
+            <div class="svys-year-cover-bottom">
+              <span class="svys-year-cover-tag">${count ? countLabel : 'Empty'}</span>
+              <span class="svys-year-cover-meta">${count ? 'Open Album →' : '+ Add Photos'}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join('');
+    return;
+  }
+
+  let baseItems = [];
+  if (svysGalleryActiveYear === 'ALL') {
+    baseItems = svysGalleryData.flatMap(f => f.photos || []);
+  } else {
+    const found = svysGalleryData.find(f => f.year === svysGalleryActiveYear);
+    baseItems = found ? (found.photos || []) : [];
+  }
+  svysGalleryFilteredPhotos = svysGalleryMediaType === 'all'
+    ? baseItems
+    : baseItems.filter(p => p.type === svysGalleryMediaType);
+
+  if (!svysGalleryFilteredPhotos.length) {
+    grid.innerHTML = `<div class="svys-gallery-empty">
+      <div style="font-size:30px;margin-bottom:8px">🖼️</div>
+      <strong>No ${svysGalleryMediaType === 'video' ? 'videos' : svysGalleryMediaType === 'image' ? 'photos' : 'items'} found in ${escapeHtml(svysGalleryActiveYear)}.</strong>
+      <div style="margin-top:10px"><button type="button" class="btn soft" onclick="selectGalleryYear('ALL')">← Back to All Years</button></div>
+    </div>`;
+    return;
+  }
+
+  const backBar = `<div class="svys-gallery-backbar">
+    <button type="button" class="btn soft" style="font-size:12px;padding:6px 12px" onclick="selectGalleryYear('ALL')">← All Years</button>
+    <span style="font-weight:800;color:#4a121b;font-size:13.5px">📁 ${escapeHtml(svysGalleryActiveYear === 'ALL' ? 'All Years' : svysGalleryActiveYear)} • ${svysGalleryFilteredPhotos.length} item${svysGalleryFilteredPhotos.length === 1 ? '' : 's'}</span>
+  </div>`;
+
+  grid.innerHTML = backBar + svysGalleryFilteredPhotos.map((p, idx) => `
+    <button type="button" class="svys-gallery-card svys-media-card" style="--svys-idx:${idx}" onclick="openGalleryLightbox(${idx})" aria-label="View ${escapeHtml(p.name)}">
+      <div class="svys-media-skeleton"></div>
+      <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onload="this.classList.add('loaded')" onerror="svysDriveImgFallback(this,'${escapeHtml(p.id)}')" />
+      ${p.type === 'video' ? '<span class="svys-gallery-video-badge"><span class="svys-play-tri">▶</span> Video</span>' : '<span class="svys-gallery-zoom-hint">⤢</span>'}
+      <div class="svys-gallery-overlay">
+        <span class="svys-gallery-year-badge">${escapeHtml(p.year)}</span>
+        <span class="svys-gallery-name">${escapeHtml(p.name.replace(/\.[^/.]+$/, ''))}</span>
+      </div>
+    </button>
+  `).join('');
+}
+
+function toggleLightboxZoom() {
+  const img = document.getElementById('galleryLightboxImg');
+  const btn = document.getElementById('galleryLbZoomBtn');
+  if (!img || img.style.display === 'none') return;
+  svysLightboxZoomed = !svysLightboxZoomed;
+  img.classList.toggle('is-zoomed', svysLightboxZoomed);
+  if (btn) btn.textContent = svysLightboxZoomed ? '🔎 Reset' : '🔍 Zoom';
+}
+
+function openGalleryLightbox(idx) {
+  if (!svysGalleryFilteredPhotos.length) return;
+  svysLightboxIndex = (idx + svysGalleryFilteredPhotos.length) % svysGalleryFilteredPhotos.length;
+  svysLightboxZoomed = false;
+  const lb = document.getElementById('galleryLightbox');
+  if (lb) lb.classList.add('open');
+  updateGalleryLightboxView();
+}
+
+function closeGalleryLightbox() {
+  const lb = document.getElementById('galleryLightbox');
+  if (lb) lb.classList.remove('open');
+  const vid = document.getElementById('galleryLightboxVideo');
+  if (vid) vid.src = '';
+  svysLightboxZoomed = false;
+  stopGallerySlideshow();
+}
+
+function stepGalleryLightbox(dir) {
+  if (!svysGalleryFilteredPhotos.length) return;
+  svysLightboxZoomed = false;
+  svysLightboxIndex = (svysLightboxIndex + dir + svysGalleryFilteredPhotos.length) % svysGalleryFilteredPhotos.length;
+  updateGalleryLightboxView();
+}
+
+function updateGalleryLightboxView() {
+  const p = svysGalleryFilteredPhotos[svysLightboxIndex];
+  if (!p) return;
+  const img = document.getElementById('galleryLightboxImg');
+  const vid = document.getElementById('galleryLightboxVideo');
+  const cap = document.getElementById('galleryLightboxCaption');
+  const yr = document.getElementById('galleryLightboxYear');
+  const zoomBtn = document.getElementById('galleryLbZoomBtn');
+  const link = document.getElementById('galleryLightboxDriveLink');
+  const strip = document.getElementById('galleryLightboxStrip');
+
+  if (yr) yr.textContent = p.year || 'SVYS';
+  if (p.type === 'video') {
+    if (img) { img.style.display = 'none'; img.classList.remove('is-zoomed'); }
+    if (zoomBtn) zoomBtn.style.display = 'none';
+    if (vid) {
+      vid.style.display = 'block';
+      vid.src = p.videoEmbedUrl || (`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`);
+    }
+  } else {
+    if (vid) {
+      vid.style.display = 'none';
+      vid.src = '';
+    }
+    if (zoomBtn) { zoomBtn.style.display = 'inline-flex'; zoomBtn.textContent = '🔍 Zoom'; }
+    if (img) {
+      img.style.display = 'block';
+      img.classList.remove('is-zoomed');
+      img.dataset.fbStep = '0';
+      img.onerror = () => svysDriveImgFallback(img, p.id);
+      img.src = p.thumbUrl || p.fullUrl;
+      img.alt = p.name;
+      if (p.fullUrl && p.fullUrl !== p.thumbUrl) {
+        const hi = new Image();
+        hi.onload = () => {
+          if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id === p.id) img.src = hi.src;
+        };
+        hi.src = p.fullUrl;
+      }
+    }
+  }
+  if (cap) cap.textContent = `${p.type === 'video' ? '🎬 ' : ''}${p.name.replace(/\.[^/.]+$/, '')} • ${svysLightboxIndex + 1} / ${svysGalleryFilteredPhotos.length}`;
+  if (link) link.href = p.viewUrl;
+
+  if (strip) {
+    const albumKey = svysGalleryFilteredPhotos.map(x => x.id).join(',');
+    if (strip.dataset.albumKey !== albumKey) {
+      strip.dataset.albumKey = albumKey;
+      strip.innerHTML = svysGalleryFilteredPhotos.map((item, i) => `
+        <button type="button" class="svys-lb-thumb ${i === svysLightboxIndex ? 'active' : ''}" onclick="openGalleryLightbox(${i})" aria-label="Jump to ${escapeHtml(item.name)}">
+          <img src="${escapeHtml(item.thumbUrl)}" alt="" loading="lazy" onerror="svysDriveImgFallback(this,'${escapeHtml(item.id)}')">
+          ${item.type === 'video' ? '<span class="svys-lb-thumb-vid">▶</span>' : ''}
+        </button>
+      `).join('');
+    } else {
+      Array.from(strip.children).forEach((btn, i) => btn.classList.toggle('active', i === svysLightboxIndex));
+    }
+    const activeThumb = strip.querySelector('.svys-lb-thumb.active');
+    if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  // Preload adjacent full-size images for instant switching
+  [-1, 1].forEach(offset => {
+    const adj = svysGalleryFilteredPhotos[(svysLightboxIndex + offset + svysGalleryFilteredPhotos.length) % svysGalleryFilteredPhotos.length];
+    if (adj && adj.type !== 'video' && (adj.fullUrl || adj.thumbUrl)) {
+      const pre = new Image();
+      pre.src = adj.fullUrl || adj.thumbUrl;
+    }
+  });
+}
+
+function toggleGallerySlideshow() {
+  const btn = document.getElementById('gallerySlideshowBtn');
+  const lbBtn = document.getElementById('galleryLbSlideBtn');
+  if (svysSlideshowTimer) {
+    stopGallerySlideshow();
+    return;
+  }
+  if (!svysGalleryFilteredPhotos.length) return;
+  const lb = document.getElementById('galleryLightbox');
+  if (!lb || !lb.classList.contains('open')) openGalleryLightbox(0);
+  if (btn) btn.textContent = '⏸ Pause';
+  if (lbBtn) lbBtn.textContent = '⏸ Pause';
+  svysSlideshowTimer = setInterval(() => {
+    stepGalleryLightbox(1);
+  }, 3500);
+}
+
+function stopGallerySlideshow() {
+  if (svysSlideshowTimer) {
+    clearInterval(svysSlideshowTimer);
+    svysSlideshowTimer = null;
+  }
+  const btn = document.getElementById('gallerySlideshowBtn');
+  const lbBtn = document.getElementById('galleryLbSlideBtn');
+  if (btn) btn.textContent = '▶ Slideshow';
+  if (lbBtn) lbBtn.textContent = '▶ Slideshow';
+}
+
+// Keyboard & swipe support for Gallery Lightbox
+document.addEventListener('keydown', (e) => {
+  const lb = document.getElementById('galleryLightbox');
+  if (!lb || !lb.classList.contains('open')) return;
+  if (e.key === 'Escape') closeGalleryLightbox();
+  else if (e.key === 'ArrowRight') stepGalleryLightbox(1);
+  else if (e.key === 'ArrowLeft') stepGalleryLightbox(-1);
+  else if (e.key === ' ') { e.preventDefault(); toggleGallerySlideshow(); }
+});
+
+(function initGallerySwipe() {
+  let sx = 0;
+  document.addEventListener('touchstart', (e) => {
+    const lb = document.getElementById('galleryLightbox');
+    if (lb && lb.classList.contains('open') && e.touches[0]) sx = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const lb = document.getElementById('galleryLightbox');
+    if (!lb || !lb.classList.contains('open') || !sx || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    sx = 0;
+    if (Math.abs(dx) > 48) stepGalleryLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
 
 function openDirectGooglePhotos() {
   window.open(getGooglePhotosLink(), '_blank');
@@ -5531,19 +6466,41 @@ function numberToEnglishWords(num) {
   return inWords(num) + ' Rupees Only';
 }
 
+function formatPrettyDate(dVal) {
+  try {
+    const d = new Date(dVal);
+    if (!isNaN(d.getTime())) return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+  } catch (e) {}
+  return String(dVal || '');
+}
+
+function formatMonthCycleLabel(m) {
+  const s = String(m || '');
+  if (/202\d/.test(s)) return s;
+  return s + ' ' + (['October', 'November', 'December'].includes(s) ? '2026' : '2027');
+}
+
 function openReceiptModal(data) {
   currentActiveReceipt = data;
   const modal = document.getElementById('receiptModal');
   if (!modal) return;
 
   document.getElementById('rcptDisplayId').textContent = data.receiptId || ('SVYS-RCPT-' + Date.now().toString().slice(-6));
-  document.getElementById('rcptDisplayDate').textContent = data.date || new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-  document.getElementById('rcptDisplayName').textContent = data.memberName || 'Devotee';
-  document.getElementById('rcptDisplayPhone').textContent = data.phone ? ('+91 ' + data.phone) : '—';
-  document.getElementById('rcptDisplayEmail').textContent = data.email || 'devotee@gmail.com';
-  document.getElementById('rcptDisplayMonth').textContent = data.month || 'Current Month';
-  document.getElementById('rcptDisplayAmount').textContent = '₹' + Number(data.amount || 0).toLocaleString('en-IN') + '.00';
-  document.getElementById('rcptDisplayAmountWords').textContent = numberToEnglishWords(data.amount);
+  document.getElementById('rcptDisplayDate').textContent = formatPrettyDate(data.date || new Date());
+  document.getElementById('rcptDisplayName').textContent = String(data.memberName || 'Devotee').toUpperCase();
+  if (document.getElementById('rcptDisplayMemberId')) document.getElementById('rcptDisplayMemberId').textContent = data.memberId || 'Verified Member';
+  document.getElementById('rcptDisplayMonth').textContent = formatMonthCycleLabel(data.month || 'Current Month');
+  if (document.getElementById('rcptDisplayMethod')) document.getElementById('rcptDisplayMethod').textContent = data.paymentMethod || 'UPI / Online';
+  if (document.getElementById('rcptDisplayUtr')) document.getElementById('rcptDisplayUtr').textContent = data.utr || 'Verified via Screenshot';
+  if (document.getElementById('rcptDisplayGenerated')) document.getElementById('rcptDisplayGenerated').textContent = formatPrettyDate(new Date());
+  document.getElementById('rcptDisplayAmount').textContent = '₹' + Number(data.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  document.getElementById('rcptDisplayAmountWords').textContent = 'Indian Rupees ' + numberToEnglishWords(data.amount).replace(/\s*Rupees\s*Only$/i, '') + ' Only';
+
+  const qrWrap = document.getElementById('rcptQrWrap');
+  if (qrWrap && typeof QRCode !== 'undefined') {
+    qrWrap.innerHTML = '';
+    new QRCode(qrWrap, { text: 'https://srivinayakayuvasena.vercel.app/', width: 62, height: 62, colorDark: '#2b0910', colorLight: '#ffffff' });
+  }
 
   modal.classList.add('open');
 }
@@ -5553,31 +6510,90 @@ function closeReceiptModal() {
   if (modal) modal.classList.remove('open');
 }
 
-function sendActiveReceiptWhatsApp() {
+async function generateReceiptPdfFile(r) {
+  const sheet = document.getElementById('printableReceipt');
+  if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf) return null;
+  const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#fffdf9', useCORS: true });
+  const imgData = canvas.toDataURL('image/jpeg', 0.92);
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+  const pageW = pdf.internal.pageSize.getWidth();
+  const imgW = pageW - 20;
+  const imgH = (canvas.height * imgW) / canvas.width;
+  pdf.addImage(imgData, 'JPEG', 10, 10, imgW, imgH);
+  const blob = pdf.output('blob');
+  const rcptNo = r.receiptId || ('SVYS-RCPT-' + Date.now().toString().slice(-6));
+  return new File([blob], `${rcptNo}.pdf`, { type: 'application/pdf' });
+}
+
+async function sendActiveReceiptWhatsApp() {
   if (!currentActiveReceipt) return;
   const r = currentActiveReceipt;
   const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
   const formattedAmt = Number(r.amount || 0).toLocaleString('en-IN');
-  const rcptNo = r.receiptId || ('SVYS-RCPT-' + Date.now().toString().slice(-6));
+  const msgText =
+    `🕉️ *SRI VINAYAKA YUVASENA*\n\n` +
+    `✅ *Contribution Received Successfully!*\n\n` +
+    `Dear *${r.memberName}*,\n\n` +
+    `Thank you for your contribution of *₹${formattedAmt}* towards Ganesh Chaturthi Utsav 2026–27 for the month of *${r.month}*.\n\n` +
+    `📎 Your official contribution receipt is attached below for your reference.\n\n` +
+    `🌐 https://srivinayakayuvasena.vercel.app/\n\n` +
+    `🙏 _Together in Devotion. United in Celebration._\n\n` +
+    `*Sri Vinayaka Yuvasena | Utsav Committee*`;
 
-  const text = encodeURIComponent(
-    `🚩 *SRI VINAYAKA YUVASENA - OFFICIAL DONATION RECEIPT* 🚩\n\n` +
-    `Dear ${r.memberName},\n` +
-    `We gratefully acknowledge your pious contribution towards Ganesh Chaturthi Utsav 2026–2027.\n\n` +
-    `🧾 Receipt No: ${rcptNo}\n` +
-    `📅 Month: ${r.month}\n` +
-    `💰 Amount Paid: ₹${formattedAmt}\n` +
-    `🗓️ Date: ${r.date}\n` +
-    `🛡️ Status: Verified & Recorded in Live Google Sheet\n\n` +
-    `🌐 Download PDF & View Live Pass: https://srivinayakayuvasena.vercel.app/\n\n` +
-    `May Lord Sri Vinayaka shower peace, prosperity, and joy on you and your family! 🙏\n\n` +
-    `*Sri Vinayaka Yuvasena Utsav Committee*`
-  );
-  const url = cleanPhone.length === 10 ? `https://wa.me/91${cleanPhone}?text=${text}` : `https://wa.me/?text=${text}`;
+  try {
+    const pdfFile = await generateReceiptPdfFile(r);
+    if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      await navigator.share({
+        title: `SVYS Receipt - ${r.memberName}`,
+        text: msgText,
+        files: [pdfFile]
+      });
+      return;
+    }
+    if (pdfFile) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfFile);
+      a.download = pdfFile.name;
+      a.click();
+    }
+  } catch (e) {}
+
+  const encoded = encodeURIComponent(msgText);
+  const url = cleanPhone.length === 10 ? `https://wa.me/91${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
   window.open(url, '_blank');
 }
 
-function downloadReceiptPdf() {
+function viewRecentPaymentReceipt(paymentId) {
+  const p = (state.payments || []).find(x => String(x.id) === String(paymentId));
+  if (!p) return;
+  const m = (state.members || []).find(x => String(x.id) === String(p.memberId));
+  openReceiptModal({
+    receiptId: p.id,
+    memberId: p.memberId,
+    memberName: p.memberName || (m ? m.name : 'Devotee'),
+    phone: p.phone || (m ? m.phone : ''),
+    email: (m && m.email) || '',
+    month: p.month,
+    amount: p.amount,
+    date: p.date,
+    utr: p.utr || 'Verified via Screenshot',
+    paymentMethod: 'UPI / Online'
+  });
+}
+
+async function downloadReceiptPdf() {
+  if (!currentActiveReceipt) return;
+  try {
+    const pdfFile = await generateReceiptPdfFile(currentActiveReceipt);
+    if (pdfFile) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfFile);
+      a.download = pdfFile.name;
+      a.click();
+      return;
+    }
+  } catch (e) {}
   window.print();
 }
 

@@ -23,6 +23,24 @@ window.isSvysDownloadedApp = isDownloadedApp;
 function show(view){['login','signup','reset'].forEach(function(n){byId('svys'+n[0].toUpperCase()+n.slice(1)+'View').classList.toggle('active',n===view)});byId('authLoginTab').classList.toggle('active',view==='login');byId('authSignupTab').classList.toggle('active',view==='signup');byId('authLoginTab').style.display=view==='reset'?'none':'';byId('authSignupTab').style.display=view==='reset'?'none':''}
 window.svysShowAuth=show;
 window.svysTogglePassword=function(id,button){var f=byId(id);if(!f)return;var show=f.type==='password';f.type=show?'text':'password';if(button){button.textContent=show?'🙈':'👁';button.setAttribute('aria-label',show?'Hide password':'Show password');}};
+window.svysGoogleSignIn=async function(){
+  var service=authService();
+  if(!service||!window.firebase||!firebase.auth||!firebase.auth.GoogleAuthProvider){
+    feedback('svysLoginFeedback','Google Sign-In is unavailable right now.',false);
+    return;
+  }
+  try{
+    var provider=new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    var res=await service.signInWithPopup(provider);
+    if(res&&res.user){
+      try{sessionStorage.setItem('SVYS_BROWSER_SESSION_AUTHENTICATED','true');}catch(e){}
+      finishLogin(res.user);
+    }
+  }catch(err){
+    feedback('svysLoginFeedback',(err&&err.message)||'Google Sign-In cancelled or failed.',false);
+  }
+};
 window.svysSignOut=async function(){
   try{
     var service=authService();

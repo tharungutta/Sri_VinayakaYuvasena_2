@@ -38,8 +38,15 @@ function enhance(){
   var pct=target?Math.min(100,total/target*100):0,r=62,C=2*Math.PI*r;
   $('chartDonut').innerHTML='<svg viewBox="0 0 160 160" width="190" height="190" role="img" aria-label="Collection progress '+pct.toFixed(0)+' percent"><circle cx="80" cy="80" r="'+r+'" fill="none" stroke="#f1e4cd" stroke-width="16"/><circle class="donut-arc" cx="80" cy="80" r="'+r+'" fill="none" stroke="url(#bg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*pct/100)+' '+C+'" transform="rotate(-90 80 80)"/></svg><div class="center"><b>'+pct.toFixed(0)+'%</b><span>of yearly minimum</span></div>';
   $('donutLegend').innerHTML='<span><i style="background:#762B36"></i>Collected '+money(total)+'</span><span><i style="background:#f1e4cd"></i>Target '+money(target)+'</span>';
-  var recent=state.payments.slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date))}).slice(0,6);
-  $('recentActivity').innerHTML=recent.length?recent.map(function(p){var m=state.members.find(function(x){return String(x.id)===String(p.memberId)});return'<div class="act"><div class="avatar">'+esc(initials(m?m.name:'?'))+'</div><div><b>'+esc(m?m.name:'Member')+'</b><small>'+esc(p.month)+' · '+esc(p.date||'—')+'</small></div><span class="amt">+'+money(p.amount)+'</span></div>'}).join(''):'<div class="empty">No payments recorded yet.</div>';
+  var recent=state.payments.map(function(p,idx){return{p:p,idx:idx}}).sort(function(a,b){
+    var dc=String(b.p.date||'').localeCompare(String(a.p.date||''));
+    if(dc!==0) return dc;
+    var ta=Number(String(a.p.id||'').replace(/\D/g,''))||0;
+    var tb=Number(String(b.p.id||'').replace(/\D/g,''))||0;
+    if(tb!==ta) return tb-ta;
+    return b.idx-a.idx;
+  }).slice(0,6).map(function(x){return x.p});
+  $('recentActivity').innerHTML=recent.length?recent.map(function(p){var m=state.members.find(function(x){return String(x.id)===String(p.memberId)});return'<div class="act"><div class="avatar">'+esc(initials(m?m.name:'?'))+'</div><div><b>'+esc(m?m.name:'Member')+'</b><small>'+esc(p.month)+' · '+esc(p.date||'—')+'</small></div><div class="svys-act-right"><span class="amt">+'+money(p.amount)+'</span><button type="button" class="svys-act-receipt-btn" onclick="viewRecentPaymentReceipt(\''+esc(String(p.id))+'\')" title="View Official Receipt"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-2px;margin-right:4px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>View Receipt</button></div></div>'}).join(''):'<div class="empty">No payments recorded yet.</div>';
 }
 var _r=window.render;window.render=function(){_r.apply(this,arguments);try{enhance()}catch(e){console.error('Dashboard enhancement failed:',e)}};
 })();

@@ -10,7 +10,7 @@ window.SVYS_CONFIG = {
   FESTIVAL_NAME: "Ganesh Chaturthi 2027",
 
   // Deploy apps-script.gs as a Web App and paste its /exec URL here.
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwt3K__7_yeF7Dwn5HE-9y0-DOf_go0QmXsBehbfsp1FjcSp12_wpuKuh-JJgKVkITu9A/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwL_hQ67d-w2L3YO0RLwY9cOB_GNGZXlXdpWoflj-vilEo3ujhr8Ft9pR1ZNIDbkGC6/exec",
 
   // Add these values from Firebase Console > Project settings > General > Your apps.
   FIREBASE_API_KEY: "AIzaSyBd6kCvSAtdJBJajM2MX01Ux6fiLJGivII",
