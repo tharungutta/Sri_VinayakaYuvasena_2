@@ -38,6 +38,10 @@ window.svysGoogleSignIn=async function(){
       finishLogin(res.user);
     }
   }catch(err){
+    if(err&&err.code==='auth/unauthorized-domain'){
+      feedback('svysLoginFeedback','Add "'+window.location.hostname+'" in Firebase Console → Authentication → Settings → Authorized domains to enable Google Sign-In.',false);
+      return;
+    }
     feedback('svysLoginFeedback',(err&&err.message)||'Google Sign-In cancelled or failed.',false);
   }
 };

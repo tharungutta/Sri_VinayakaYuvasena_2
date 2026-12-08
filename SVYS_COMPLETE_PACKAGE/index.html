@@ -4596,7 +4596,7 @@ async function sendSingleUnpaidEmail(memberId) {
   try {
     const res = await postAction({
       action: 'sendEmailReminders',
-      ...creds,
+      username: creds.u, password: creds.p,
       mode: 'single',
       memberId: m.id,
       toEmail,
@@ -4625,7 +4625,7 @@ async function sendAllUnpaidEmails() {
   try {
     const res = await postAction({
       action: 'sendEmailReminders',
-      ...creds,
+      username: creds.u, password: creds.p,
       mode: 'all',
       dayOverride: daySel ? Number(daySel) : ''
     });
@@ -4643,7 +4643,7 @@ async function enableAutoEmailSchedule() {
   const creds = getAdminCreds();
   showSvysLoader();
   try {
-    const res = await postAction({ action: 'setupEmailReminderSchedule', ...creds });
+    const res = await postAction({ action: 'setupEmailReminderSchedule', username: creds.u, password: creds.p });
     hideSvysLoader();
     alert(res?.message || '✓ Auto email schedule enabled for the 1st, 4th, and 5th of every month.');
   } catch (err) {
@@ -4676,7 +4676,7 @@ async function sendCustomEmailFromAdmin() {
   try {
     await postAction({
       action: 'sendEmailReminders',
-      ...creds,
+      username: creds.u, password: creds.p,
       mode: 'custom',
       toEmail,
       subject,
@@ -5046,6 +5046,19 @@ function updateGalleryLightboxView() {
     if (zoomBtn) zoomBtn.style.display = 'none';
     if (vid) {
       vid.style.display = 'block';
+      vid.style.aspectRatio = '16 / 9';
+      vid.classList.remove('is-portrait');
+      if (p.thumbUrl) {
+        const probe = new Image();
+        probe.onload = () => {
+          if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id !== p.id) return;
+          if (probe.naturalWidth && probe.naturalHeight) {
+            vid.style.aspectRatio = `${probe.naturalWidth} / ${probe.naturalHeight}`;
+            vid.classList.toggle('is-portrait', probe.naturalHeight > probe.naturalWidth);
+          }
+        };
+        probe.src = p.thumbUrl;
+      }
       vid.src = p.videoEmbedUrl || (`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`);
     }
   } else {

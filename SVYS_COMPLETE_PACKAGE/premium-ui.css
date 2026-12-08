@@ -3281,3 +3281,27 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
 }
+
+/* Dynamic Video Aspect Ratio (Landscape & Portrait) + Mobile Hero Cleanup */
+.svys-lb-shell #galleryLightboxVideo {
+  width: auto !important;
+  height: auto !important;
+  max-width: min(920px, 94vw) !important;
+  max-height: 72vh !important;
+  min-width: 260px;
+  aspect-ratio: 16 / 9;
+}
+.svys-lb-shell #galleryLightboxVideo.is-portrait {
+  height: 70vh !important;
+  width: auto !important;
+  max-width: 92vw !important;
+}
+@media (max-width: 768px) {
+  .hero-actions {
+    display: none !important;
+  }
+  .svys-lb-shell #galleryLightboxVideo:not(.is-portrait) {
+    width: 94vw !important;
+    max-height: 58vh !important;
+  }
+}

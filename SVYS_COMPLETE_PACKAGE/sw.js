@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svys-cache-v27';
+const CACHE_NAME = 'svys-cache-v29';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
