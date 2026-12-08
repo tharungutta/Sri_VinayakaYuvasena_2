@@ -22,6 +22,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js" defer></script>
 </head>
 <body>
+<div id="svysSavingOverlay" class="svys-saving-overlay" aria-live="polite" style="display:none">
+  <div class="svys-saving-card">
+    <div class="svys-saving-ring"><span>🕉️</span></div>
+    <h3>Saving Contribution…</h3>
+    <p>Recording in Google Sheets, generating PDF receipt &amp; sending email bill</p>
+    <div class="svys-saving-bar"><i></i></div>
+  </div>
+</div>
+
 <div id="svysScrollProgress" class="svys-scroll-progress" aria-hidden="true"></div>
 <div id="svysBouncingLoader" class="svys-bouncing-loader" role="status" aria-live="polite" aria-hidden="true">
   <div class="svys-loader-card">
@@ -3005,10 +3014,13 @@ async function saveContribution(){
     if(!confirm(`⚠️ Possible duplicate entry detected!\n\nA similar payment already exists for ${dupLikely.memberName} (${dupLikely.month} • ₹${dupLikely.amount} on ${dupLikely.date}).\n\nDo you still want to save this contribution?`)) return;
   }
 
+  const savOv=document.getElementById('svysSavingOverlay');
+  if(savOv) savOv.style.display='grid';
   try{
     const screenshotData=await compressImageForUpload(file);
     const { u, p } = getAdminCreds();
     const d=await postAction({action:'addContribution',username:u,password:p,memberId,month,amount,date,utr,email,screenshotData,screenshotName:file.name,mimeType:'image/jpeg'});
+    if(savOv) savOv.style.display='none';
     if(d.newPayment){
       state.payments=[...(state.payments||[]), d.newPayment];
     } else if(d.payments){
@@ -3045,7 +3057,7 @@ async function saveContribution(){
     } else {
       openReceiptModal(receiptData);
     }
-  }catch(e){alert(e.message)}
+  }catch(e){if(savOv)savOv.style.display='none';alert(e.message)}
 }
 
 function showContributionSavedPopup(receiptData) {
@@ -3162,7 +3174,7 @@ async function saveMember(){
     document.getElementById('newPhone').value='';
     goSlide(1);
     alert(name+' was added to the live member sheet.');
-  }catch(e){alert(e.message)}
+  }catch(e){if(savOv)savOv.style.display='none';alert(e.message)}
 }
 
 function exportExcel(){
@@ -6645,28 +6657,16 @@ async function sendActiveReceiptWhatsApp() {
   const r = currentActiveReceipt;
   const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
   const formattedAmt = Number(r.amount || 0).toLocaleString('en-IN');
-  const pdfLinkLine = r.pdfUrl ? `📎 *Official PDF Receipt:*\n${r.pdfUrl}\n\n` : `📎 Your official contribution receipt is attached below for your reference.\n\n`;
   const msgText =
     `🕉️ *SRI VINAYAKA YUVASENA*\n\n` +
     `✅ *Contribution Received Successfully!*\n\n` +
     `Dear *${r.memberName}*,\n\n` +
     `Thank you for your contribution of *₹${formattedAmt}* towards Ganesh Chaturthi Utsav 2026–27 for the month of *${r.month}*.\n\n` +
-    pdfLinkLine +
+    `📎 Your official contribution receipt is attached below for your reference.\n\n` +
     `🌐 https://srivinayakayuvasena.vercel.app/\n\n` +
     `🙏 _Together in Devotion. United in Celebration._\n\n` +
     `*Sri Vinayaka Yuvasena | Utsav Committee*`;
 
-  // If we have the hosted PDF link, open WhatsApp directly with matter above + PDF link below
-  if (r.pdfUrl) {
-    const encoded = encodeURIComponent(msgText);
-    const url = cleanPhone.length === 10
-      ? `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encoded}`
-      : `https://api.whatsapp.com/send?text=${encoded}`;
-    window.open(url, '_blank');
-    return;
-  }
-
-  // Fallback for older records without pdfUrl: copy message & share PDF file if supported
   try { if (navigator.clipboard) await navigator.clipboard.writeText(msgText); } catch (e) {}
   try {
     const pdfFile = await generateReceiptPdfFile(r);
@@ -6677,6 +6677,12 @@ async function sendActiveReceiptWhatsApp() {
         files: [pdfFile]
       });
       return;
+    }
+    if (pdfFile) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(pdfFile);
+      a.download = pdfFile.name;
+      a.click();
     }
   } catch (e) {}
 
