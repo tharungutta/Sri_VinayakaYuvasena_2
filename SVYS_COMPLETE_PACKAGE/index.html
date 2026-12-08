@@ -1067,18 +1067,18 @@
           </div>
         </div>
         <div class="rcpt-sec-head">TRANSACTION DETAILS</div>
-        <table class="rcpt-info-grid">
-          <tr><td class="rcpt-lbl">Contributor name</td><td class="rcpt-val" id="rcptDisplayName">—</td></tr>
-          <tr><td class="rcpt-lbl">Member ID</td><td class="rcpt-val" id="rcptDisplayMemberId">—</td></tr>
-          <tr><td class="rcpt-lbl">Contribution month</td><td class="rcpt-val" id="rcptDisplayMonth">—</td></tr>
-          <tr><td class="rcpt-lbl">Payment date</td><td class="rcpt-val" id="rcptDisplayDate">—</td></tr>
-          <tr><td class="rcpt-lbl">Payment method</td><td class="rcpt-val" id="rcptDisplayMethod">UPI / Online</td></tr>
-          <tr><td class="rcpt-lbl">Transaction / UTR ID</td><td class="rcpt-val" id="rcptDisplayUtr">Verified via Screenshot</td></tr>
-          <tr><td class="rcpt-lbl">Payment status</td><td class="rcpt-val" style="color:#15803d">Verified &amp; recorded</td></tr>
-          <tr><td class="rcpt-lbl">Purpose</td><td class="rcpt-val">Ganesh Chaturthi Utsav</td></tr>
-          <tr><td class="rcpt-lbl">Contribution cycle</td><td class="rcpt-val">2026–2027</td></tr>
-          <tr><td class="rcpt-lbl">Receipt generated</td><td class="rcpt-val" id="rcptDisplayGenerated">—</td></tr>
-        </table>
+        <div class="svys-rcpt-rows">
+          <div class="svys-rcpt-row"><span>Contributor name</span><b id="rcptDisplayName">—</b></div>
+          <div class="svys-rcpt-row"><span>Member ID</span><b id="rcptDisplayMemberId">—</b></div>
+          <div class="svys-rcpt-row"><span>Contribution month</span><b id="rcptDisplayMonth">—</b></div>
+          <div class="svys-rcpt-row"><span>Payment date</span><b id="rcptDisplayDate">—</b></div>
+          <div class="svys-rcpt-row"><span>Payment method</span><b id="rcptDisplayMethod">UPI / Online</b></div>
+          <div class="svys-rcpt-row"><span>Transaction / UTR ID</span><b id="rcptDisplayUtr">Verified via Screenshot</b></div>
+          <div class="svys-rcpt-row"><span>Payment status</span><b style="color:#15803d">Verified &amp; recorded</b></div>
+          <div class="svys-rcpt-row"><span>Purpose</span><b>Ganesh Chaturthi Utsav</b></div>
+          <div class="svys-rcpt-row"><span>Contribution cycle</span><b>2026–2027</b></div>
+          <div class="svys-rcpt-row"><span>Receipt generated</span><b id="rcptDisplayGenerated">—</b></div>
+        </div>
         <div class="rcpt-verify-bar svys-rcpt-qr-card">
           <div style="display:flex;align-items:center;gap:12px">
             <div class="rcpt-qr-wrap" id="rcptQrWrap">
@@ -4927,6 +4927,7 @@ function renderGalleryGrid() {
 
   // In "ALL" view (and mediaType === 'all'), show Year Album Cover Cards with Cover Photo + Year Number
   if (svysGalleryActiveYear === 'ALL' && svysGalleryMediaType === 'all') {
+    grid.classList.remove('is-gphotos-album');
     svysGalleryFilteredPhotos = svysGalleryData.flatMap(f => f.photos || []);
     if (!svysGalleryData.length) {
       grid.innerHTML = `<div class="svys-gallery-empty">
@@ -4987,22 +4988,26 @@ function renderGalleryGrid() {
     return;
   }
 
-  const backBar = `<div class="svys-gallery-backbar">
-    <button type="button" class="btn soft" style="font-size:12px;padding:6px 12px" onclick="selectGalleryYear('ALL')">← All Years</button>
-    <span style="font-weight:800;color:#4a121b;font-size:13.5px">📁 ${escapeHtml(svysGalleryActiveYear === 'ALL' ? 'All Years' : svysGalleryActiveYear)} • ${svysGalleryFilteredPhotos.length} item${svysGalleryFilteredPhotos.length === 1 ? '' : 's'}</span>
-  </div>`;
-
-  grid.innerHTML = backBar + svysGalleryFilteredPhotos.map((p, idx) => `
-    <button type="button" class="svys-gallery-card svys-media-card" style="--svys-idx:${idx}" onclick="openGalleryLightbox(${idx})" aria-label="View ${escapeHtml(p.name)}">
-      <div class="svys-media-skeleton"></div>
-      <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onload="this.classList.add('loaded')" onerror="svysDriveImgFallback(this,'${escapeHtml(p.id)}')" />
-      ${p.type === 'video' ? '<span class="svys-gallery-video-badge"><span class="svys-play-tri">▶</span> Video</span>' : '<span class="svys-gallery-zoom-hint">⤢</span>'}
-      <div class="svys-gallery-overlay">
-        <span class="svys-gallery-year-badge">${escapeHtml(p.year)}</span>
-        <span class="svys-gallery-name">${escapeHtml(p.name.replace(/\.[^/.]+$/, ''))}</span>
+  const coverPhoto = svysGalleryFilteredPhotos.find(p => p.type === 'image') || svysGalleryFilteredPhotos[0];
+  const albumTitle = svysGalleryActiveYear === 'ALL' ? 'ALL MEMORIES' : `VINAYAKACHAVATHI-${svysGalleryActiveYear}`;
+  const albumBanner = `
+    <div class="svys-gphotos-header">
+      ${coverPhoto ? `<img class="svys-gphotos-hero-bg" src="${escapeHtml(coverPhoto.thumbUrl)}" alt="" onerror="this.remove()">` : ''}
+      <div class="svys-gphotos-hero-scrim">
+        <button type="button" class="svys-gphotos-back" onclick="selectGalleryYear('ALL')">← All Albums</button>
+        <h2 class="svys-gphotos-title">${escapeHtml(albumTitle)}</h2>
+        <div class="svys-gphotos-meta">${svysGalleryFilteredPhotos.length} item${svysGalleryFilteredPhotos.length === 1 ? '' : 's'} • <span class="svys-gphotos-pill">Shared</span></div>
       </div>
+    </div>`;
+
+  grid.classList.add('is-gphotos-album');
+  grid.innerHTML = albumBanner + `<div class="svys-gphotos-stream">` + svysGalleryFilteredPhotos.map((p, idx) => `
+    <button type="button" class="svys-gphotos-tile" onclick="openGalleryLightbox(${idx})" aria-label="View ${escapeHtml(p.name)}">
+      <div class="svys-media-skeleton"></div>
+      <img src="${escapeHtml(p.thumbUrl)}" alt="${escapeHtml(p.name)}" loading="lazy" onload="this.classList.add('loaded');const t=this.closest('.svys-gphotos-tile');if(t&&this.naturalWidth&&this.naturalHeight){t.style.setProperty('--ar',(this.naturalWidth/this.naturalHeight).toFixed(3));}" onerror="svysDriveImgFallback(this,'${escapeHtml(p.id)}')" />
+      ${p.type === 'video' ? '<span class="svys-gphotos-vid-dot">▶ Video</span>' : ''}
     </button>
-  `).join('');
+  `).join('') + `</div>`;
 }
 
 function toggleLightboxZoom() {
