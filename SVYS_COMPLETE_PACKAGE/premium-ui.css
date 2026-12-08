@@ -3335,12 +3335,85 @@ body {
   }
 }
 
-.svys-lb-nav-bar {
+.svys-lb-nav-bar,
+.svys-lb-swipe-hint {
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255, 246, 224, 0.65);
+  letter-spacing: 0.3px;
+}
+.svys-vid-controls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 2px 0;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(25, 6, 10, 0.88);
+  border: 1px solid rgba(243, 206, 120, 0.4);
+  max-width: min(560px, 94vw);
+  margin: 0 auto;
+}
+.svys-vid-controls button {
+  border: none;
+  background: rgba(243, 206, 120, 0.16);
+  color: #ffe39d;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.svys-vid-controls input[type="range"] {
+  flex: 1;
+  min-width: 70px;
+  accent-color: #f3ce78;
+  height: 4px;
+}
+.svys-vid-controls span {
+  font-size: 11px;
+  color: #fff6e0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* Unconditional Receipt Table Fit Inside Border */
+#receiptModal .receipt-modal-card {
+  max-width: min(540px, 96vw) !important;
+  overflow-x: hidden !important;
+}
+#receiptModal .receipt-modal-body {
+  padding: 12px !important;
+  overflow-x: hidden !important;
+}
+.svys-new-receipt {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+.svys-new-receipt .rcpt-info-grid {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: fixed !important;
+  display: table !important;
+}
+.svys-new-receipt .rcpt-info-grid tr {
+  display: table-row !important;
+  width: 100% !important;
+}
+.svys-new-receipt .rcpt-info-grid td {
+  display: table-cell !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+}
+.svys-new-receipt .rcpt-info-grid td.rcpt-lbl {
+  width: 44% !important;
+  text-align: left !important;
+}
+.svys-new-receipt .rcpt-info-grid td.rcpt-val {
+  width: 56% !important;
+  text-align: right !important;
 }
 .svys-lb-nav-pill {
   border: 1px solid rgba(243, 206, 120, 0.55);

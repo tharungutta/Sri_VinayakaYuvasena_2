@@ -1,4 +1,4 @@
-const CACHE_NAME = 'svys-cache-v31';
+const CACHE_NAME = 'svys-cache-v32';
 const MEDIA_CACHE_NAME = 'svys-gallery-media-v1';
 const STATIC_ASSETS = [
   '/',

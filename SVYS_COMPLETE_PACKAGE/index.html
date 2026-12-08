@@ -1012,13 +1012,18 @@
     </div>
     <div class="svys-lightbox-stage" id="galleryLightboxStage">
       <img id="galleryLightboxImg" src="" alt="Festival Photo">
-      <video id="galleryLightboxHtmlVideo" controls playsinline preload="auto" style="display:none"></video>
+      <video id="galleryLightboxHtmlVideo" playsinline preload="auto" style="display:none" onclick="toggleCustomVidPlay()"></video>
       <iframe id="galleryLightboxVideo" src="" allow="autoplay; fullscreen" allowfullscreen style="display:none"></iframe>
     </div>
-    <div class="svys-lb-nav-bar">
-      <button type="button" class="svys-lb-nav-pill" onclick="stepGalleryLightbox(-1)" aria-label="Previous item">‹ Previous</button>
-      <button type="button" class="svys-lb-nav-pill" onclick="stepGalleryLightbox(1)" aria-label="Next item">Next ›</button>
+    <div class="svys-vid-controls" id="svysVidControls" style="display:none">
+      <button type="button" id="svysVidPlayBtn" onclick="toggleCustomVidPlay()" aria-label="Play or pause">▶</button>
+      <button type="button" onclick="seekCustomVid(-5)" aria-label="Back 5 seconds">-5s</button>
+      <input type="range" id="svysVidSeek" min="0" max="100" value="0" oninput="scrubCustomVid(this.value)">
+      <span id="svysVidTime">0:00</span>
+      <button type="button" onclick="seekCustomVid(5)" aria-label="Forward 5 seconds">+5s</button>
+      <button type="button" id="svysVidMuteBtn" onclick="toggleCustomVidMute()" aria-label="Mute or unmute">🔊</button>
     </div>
+    <div class="svys-lb-swipe-hint">👆 Swipe left or right to browse</div>
     <div class="svys-lb-strip" id="galleryLightboxStrip"></div>
   </div>
 </div>
@@ -5036,8 +5041,42 @@ function closeGalleryLightbox() {
   if (vid) vid.src = '';
   const hVid = document.getElementById('galleryLightboxHtmlVideo');
   if (hVid) { try { hVid.pause(); } catch(e){} hVid.removeAttribute('src'); hVid.load(); hVid.style.display = 'none'; }
+  const vc = document.getElementById('svysVidControls');
+  if (vc) vc.style.display = 'none';
   svysLightboxZoomed = false;
   stopGallerySlideshow();
+}
+
+function toggleCustomVidPlay() {
+  const v = document.getElementById('galleryLightboxHtmlVideo');
+  const b = document.getElementById('svysVidPlayBtn');
+  if (!v) return;
+  if (v.paused) { v.play().catch(() => {}); if (b) b.textContent = '⏸'; }
+  else { v.pause(); if (b) b.textContent = '▶'; }
+}
+
+function seekCustomVid(sec) {
+  const v = document.getElementById('galleryLightboxHtmlVideo');
+  if (v && !isNaN(v.duration)) v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + sec));
+}
+
+function scrubCustomVid(pct) {
+  const v = document.getElementById('galleryLightboxHtmlVideo');
+  if (v && v.duration) v.currentTime = (Number(pct) / 100) * v.duration;
+}
+
+function toggleCustomVidMute() {
+  const v = document.getElementById('galleryLightboxHtmlVideo');
+  const b = document.getElementById('svysVidMuteBtn');
+  if (!v) return;
+  v.muted = !v.muted;
+  if (b) b.textContent = v.muted ? '🔇' : '🔊';
+}
+
+function fmtVidTime(s) {
+  if (!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
 }
 
 function stepGalleryLightbox(dir) {
@@ -5053,6 +5092,7 @@ function updateGalleryLightboxView() {
   const img = document.getElementById('galleryLightboxImg');
   const vid = document.getElementById('galleryLightboxVideo');
   const hVid = document.getElementById('galleryLightboxHtmlVideo');
+  const vc = document.getElementById('svysVidControls');
   const cap = document.getElementById('galleryLightboxCaption');
   const yr = document.getElementById('galleryLightboxYear');
   const zoomBtn = document.getElementById('galleryLbZoomBtn');
@@ -5068,9 +5108,19 @@ function updateGalleryLightboxView() {
     if (hVid) {
       if (vid) { vid.style.display = 'none'; vid.src = ''; }
       hVid.style.display = 'block';
+      if (vc) vc.style.display = 'flex';
+      hVid.ontimeupdate = () => {
+        const sk = document.getElementById('svysVidSeek');
+        const tm = document.getElementById('svysVidTime');
+        if (sk && hVid.duration) sk.value = String(Math.round((hVid.currentTime / hVid.duration) * 100));
+        if (tm) tm.textContent = `${fmtVidTime(hVid.currentTime)} / ${fmtVidTime(hVid.duration)}`;
+      };
+      hVid.onplay = () => { const b = document.getElementById('svysVidPlayBtn'); if (b) b.textContent = '⏸'; };
+      hVid.onpause = () => { const b = document.getElementById('svysVidPlayBtn'); if (b) b.textContent = '▶'; };
       hVid.onerror = () => {
         if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id !== p.id) return;
         hVid.style.display = 'none';
+        if (vc) vc.style.display = 'none';
         if (vid) {
           vid.style.display = 'block';
           vid.src = embedSrc;
@@ -5079,6 +5129,7 @@ function updateGalleryLightboxView() {
       hVid.src = directSrc;
       hVid.play().catch(() => {});
     } else if (vid) {
+      if (vc) vc.style.display = 'none';
       vid.style.display = 'block';
       vid.src = embedSrc;
     }
@@ -5094,6 +5145,7 @@ function updateGalleryLightboxView() {
       probe.src = p.thumbUrl;
     }
   } else {
+    if (vc) vc.style.display = 'none';
     if (hVid) { try { hVid.pause(); } catch(e){} hVid.style.display = 'none'; hVid.removeAttribute('src'); }
     if (vid) {
       vid.style.display = 'none';
