@@ -6652,7 +6652,7 @@ async function generateReceiptPdfFile(r) {
   return new File([blob], `${rcptNo}.pdf`, { type: 'application/pdf' });
 }
 
-async function sendActiveReceiptWhatsApp() {
+function sendActiveReceiptWhatsApp() {
   if (!currentActiveReceipt) return;
   const r = currentActiveReceipt;
   const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
@@ -6662,29 +6662,10 @@ async function sendActiveReceiptWhatsApp() {
     `✅ *Contribution Received Successfully!*\n\n` +
     `Dear *${r.memberName}*,\n\n` +
     `Thank you for your contribution of *₹${formattedAmt}* towards Ganesh Chaturthi Utsav 2026–27 for the month of *${r.month}*.\n\n` +
-    `📎 Your official contribution receipt is attached below for your reference.\n\n` +
+    `🧾 Receipt No: ${r.receiptId || 'Verified'}\n` +
     `🌐 https://srivinayakayuvasena.vercel.app/\n\n` +
     `🙏 _Together in Devotion. United in Celebration._\n\n` +
     `*Sri Vinayaka Yuvasena | Utsav Committee*`;
-
-  try { if (navigator.clipboard) await navigator.clipboard.writeText(msgText); } catch (e) {}
-  try {
-    const pdfFile = await generateReceiptPdfFile(r);
-    if (pdfFile && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-      await navigator.share({
-        title: `SVYS Receipt - ${r.memberName}`,
-        text: msgText,
-        files: [pdfFile]
-      });
-      return;
-    }
-    if (pdfFile) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(pdfFile);
-      a.download = pdfFile.name;
-      a.click();
-    }
-  } catch (e) {}
 
   const encoded = encodeURIComponent(msgText);
   const url = cleanPhone.length === 10
