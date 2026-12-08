@@ -4925,8 +4925,10 @@ function renderGalleryGrid() {
   const grid = document.getElementById('galleryPhotoGrid');
   if (!grid || !svysGalleryData) return;
 
+  const controlsBar = document.querySelector('#galleryModal .svys-gallery-controls-bar');
   // In "ALL" view (and mediaType === 'all'), show Year Album Cover Cards with Cover Photo + Year Number
   if (svysGalleryActiveYear === 'ALL' && svysGalleryMediaType === 'all') {
+    if (controlsBar) controlsBar.style.display = 'flex';
     grid.classList.remove('is-gphotos-album');
     svysGalleryFilteredPhotos = svysGalleryData.flatMap(f => f.photos || []);
     if (!svysGalleryData.length) {
@@ -4988,13 +4990,17 @@ function renderGalleryGrid() {
     return;
   }
 
+  if (controlsBar) controlsBar.style.display = 'none';
   const coverPhoto = svysGalleryFilteredPhotos.find(p => p.type === 'image') || svysGalleryFilteredPhotos[0];
   const albumTitle = svysGalleryActiveYear === 'ALL' ? 'ALL MEMORIES' : `VINAYAKACHAVATHI-${svysGalleryActiveYear}`;
   const albumBanner = `
     <div class="svys-gphotos-header">
       ${coverPhoto ? `<img class="svys-gphotos-hero-bg" src="${escapeHtml(coverPhoto.thumbUrl)}" alt="" onerror="this.remove()">` : ''}
       <div class="svys-gphotos-hero-scrim">
-        <button type="button" class="svys-gphotos-back" onclick="selectGalleryYear('ALL')">← All Albums</button>
+        <div class="svys-gphotos-topbar-row">
+          <button type="button" class="svys-gphotos-back" onclick="selectGalleryYear('ALL')">← All Albums</button>
+          <button type="button" class="svys-gphotos-add" onclick="toggleGalleryUploadBox()">+ Add</button>
+        </div>
         <h2 class="svys-gphotos-title">${escapeHtml(albumTitle)}</h2>
         <div class="svys-gphotos-meta">${svysGalleryFilteredPhotos.length} item${svysGalleryFilteredPhotos.length === 1 ? '' : 's'} • <span class="svys-gphotos-pill">Shared</span></div>
       </div>
@@ -5132,7 +5138,11 @@ function updateGalleryLightboxView() {
         }
       };
       hVid.src = directSrc;
-      hVid.play().catch(() => {});
+      hVid.muted = false;
+      hVid.play().catch(() => {
+        hVid.muted = true;
+        hVid.play().catch(() => {});
+      });
     } else if (vid) {
       if (vc) vc.style.display = 'none';
       vid.style.display = 'block';
