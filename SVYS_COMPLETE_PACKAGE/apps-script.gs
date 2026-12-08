@@ -13,6 +13,12 @@
   } catch(e) {
     log.push('GmailApp info: ' + e.message);
   }
+  try {
+    ScriptApp.getProjectTriggers();
+    log.push('ScriptApp triggers authorized successfully');
+  } catch(e) {
+    log.push('ScriptApp info: ' + e.message);
+  }
   Logger.log('Permissions check: ' + log.join(' | '));
   return 'SUCCESS: ' + log.join(' | ');
 }
@@ -1116,6 +1122,7 @@ function makePhotoObj_(file, yearLabel, isVideo){
       ? ('https://drive.google.com/file/d/'+id+'/preview')
       : ('https://drive.google.com/thumbnail?id='+id+'&sz=w1600'),
     videoEmbedUrl:isVideo ? ('https://drive.google.com/file/d/'+id+'/preview') : '',
+    videoDirectUrl:isVideo ? ('https://drive.google.com/uc?export=download&id='+id) : '',
     viewUrl:'https://drive.google.com/file/d/'+id+'/view'
   };
 }

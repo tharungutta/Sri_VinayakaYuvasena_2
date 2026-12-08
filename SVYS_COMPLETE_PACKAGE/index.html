@@ -1011,10 +1011,13 @@
       </div>
     </div>
     <div class="svys-lightbox-stage" id="galleryLightboxStage">
-      <button type="button" class="svys-lb-nav svys-lb-prev" onclick="stepGalleryLightbox(-1)" aria-label="Previous item">‹</button>
       <img id="galleryLightboxImg" src="" alt="Festival Photo">
+      <video id="galleryLightboxHtmlVideo" controls playsinline preload="auto" style="display:none"></video>
       <iframe id="galleryLightboxVideo" src="" allow="autoplay; fullscreen" allowfullscreen style="display:none"></iframe>
-      <button type="button" class="svys-lb-nav svys-lb-next" onclick="stepGalleryLightbox(1)" aria-label="Next item">›</button>
+    </div>
+    <div class="svys-lb-nav-bar">
+      <button type="button" class="svys-lb-nav-pill" onclick="stepGalleryLightbox(-1)" aria-label="Previous item">‹ Previous</button>
+      <button type="button" class="svys-lb-nav-pill" onclick="stepGalleryLightbox(1)" aria-label="Next item">Next ›</button>
     </div>
     <div class="svys-lb-strip" id="galleryLightboxStrip"></div>
   </div>
@@ -4764,6 +4767,7 @@ async function loadDriveGallery(force) {
       renderGalleryYearTabs();
       renderGalleryGrid();
       grid.dataset.renderedOnce = '1';
+      preloadGalleryMediaAssets();
     }
   } catch (err) {
     if (!svysGalleryData || !svysGalleryData.some(f => f.photos && f.photos.length)) {
@@ -4786,6 +4790,7 @@ window.addEventListener('load', () => {
         svysGalleryData = res.folders;
         svysGalleryLoadedOnce = true;
         try { localStorage.setItem(SVYS_GALLERY_CACHE_KEY, JSON.stringify(svysGalleryData)); } catch (e) {}
+        preloadGalleryMediaAssets();
       }
     }).catch(() => {});
   }, 1400);
@@ -5013,11 +5018,24 @@ function openGalleryLightbox(idx) {
   updateGalleryLightboxView();
 }
 
+function preloadGalleryMediaAssets() {
+  if (!svysGalleryData) return;
+  const all = svysGalleryData.flatMap(f => f.photos || []);
+  all.slice(0, 12).forEach(item => {
+    if (item.thumbUrl) { const im = new Image(); im.src = item.thumbUrl; }
+    if (item.type === 'video' && item.videoDirectUrl) {
+      fetch(item.videoDirectUrl, { mode: 'no-cors' }).catch(() => {});
+    }
+  });
+}
+
 function closeGalleryLightbox() {
   const lb = document.getElementById('galleryLightbox');
   if (lb) lb.classList.remove('open');
   const vid = document.getElementById('galleryLightboxVideo');
   if (vid) vid.src = '';
+  const hVid = document.getElementById('galleryLightboxHtmlVideo');
+  if (hVid) { try { hVid.pause(); } catch(e){} hVid.removeAttribute('src'); hVid.load(); hVid.style.display = 'none'; }
   svysLightboxZoomed = false;
   stopGallerySlideshow();
 }
@@ -5034,6 +5052,7 @@ function updateGalleryLightboxView() {
   if (!p) return;
   const img = document.getElementById('galleryLightboxImg');
   const vid = document.getElementById('galleryLightboxVideo');
+  const hVid = document.getElementById('galleryLightboxHtmlVideo');
   const cap = document.getElementById('galleryLightboxCaption');
   const yr = document.getElementById('galleryLightboxYear');
   const zoomBtn = document.getElementById('galleryLbZoomBtn');
@@ -5044,24 +5063,38 @@ function updateGalleryLightboxView() {
   if (p.type === 'video') {
     if (img) { img.style.display = 'none'; img.classList.remove('is-zoomed'); }
     if (zoomBtn) zoomBtn.style.display = 'none';
-    if (vid) {
+    const directSrc = p.videoDirectUrl || (`https://drive.google.com/uc?export=download&id=${encodeURIComponent(p.id)}`);
+    const embedSrc = p.videoEmbedUrl || (`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`);
+    if (hVid) {
+      if (vid) { vid.style.display = 'none'; vid.src = ''; }
+      hVid.style.display = 'block';
+      hVid.onerror = () => {
+        if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id !== p.id) return;
+        hVid.style.display = 'none';
+        if (vid) {
+          vid.style.display = 'block';
+          vid.src = embedSrc;
+        }
+      };
+      hVid.src = directSrc;
+      hVid.play().catch(() => {});
+    } else if (vid) {
       vid.style.display = 'block';
-      vid.style.aspectRatio = '16 / 9';
-      vid.classList.remove('is-portrait');
-      if (p.thumbUrl) {
-        const probe = new Image();
-        probe.onload = () => {
-          if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id !== p.id) return;
-          if (probe.naturalWidth && probe.naturalHeight) {
-            vid.style.aspectRatio = `${probe.naturalWidth} / ${probe.naturalHeight}`;
-            vid.classList.toggle('is-portrait', probe.naturalHeight > probe.naturalWidth);
-          }
-        };
-        probe.src = p.thumbUrl;
-      }
-      vid.src = p.videoEmbedUrl || (`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`);
+      vid.src = embedSrc;
+    }
+    if (vid && p.thumbUrl) {
+      const probe = new Image();
+      probe.onload = () => {
+        if (svysGalleryFilteredPhotos[svysLightboxIndex]?.id !== p.id) return;
+        if (probe.naturalWidth && probe.naturalHeight) {
+          vid.style.aspectRatio = `${probe.naturalWidth} / ${probe.naturalHeight}`;
+          vid.classList.toggle('is-portrait', probe.naturalHeight > probe.naturalWidth);
+        }
+      };
+      probe.src = p.thumbUrl;
     }
   } else {
+    if (hVid) { try { hVid.pause(); } catch(e){} hVid.style.display = 'none'; hVid.removeAttribute('src'); }
     if (vid) {
       vid.style.display = 'none';
       vid.src = '';
@@ -6516,6 +6549,12 @@ function openReceiptModal(data) {
   }
 
   modal.classList.add('open');
+  window.__svysPrebuiltPdfFile = null;
+  setTimeout(() => {
+    generateReceiptPdfFile(data).then(f => {
+      if (currentActiveReceipt === data && f) window.__svysPrebuiltPdfFile = f;
+    }).catch(() => {});
+  }, 80);
 }
 
 function closeReceiptModal() {
@@ -6524,10 +6563,13 @@ function closeReceiptModal() {
 }
 
 async function generateReceiptPdfFile(r) {
+  if (window.__svysPrebuiltPdfFile && currentActiveReceipt === r) {
+    return window.__svysPrebuiltPdfFile;
+  }
   const sheet = document.getElementById('printableReceipt');
   if (!sheet || typeof html2canvas === 'undefined' || !window.jspdf) return null;
-  const canvas = await html2canvas(sheet, { scale: 2, backgroundColor: '#fffdf9', useCORS: true });
-  const imgData = canvas.toDataURL('image/jpeg', 0.92);
+  const canvas = await html2canvas(sheet, { scale: 1.5, backgroundColor: '#fffdf9', useCORS: true });
+  const imgData = canvas.toDataURL('image/jpeg', 0.9);
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
   const pageW = pdf.internal.pageSize.getWidth();
@@ -6544,12 +6586,14 @@ async function sendActiveReceiptWhatsApp() {
   const r = currentActiveReceipt;
   const cleanPhone = String(r.phone || '').replace(/\D/g, '').slice(-10);
   const formattedAmt = Number(r.amount || 0).toLocaleString('en-IN');
+  const pdfLinkLine = r.pdfUrl ? `📄 Official PDF Receipt: ${r.pdfUrl}\n\n` : '';
   const msgText =
     `🕉️ *SRI VINAYAKA YUVASENA*\n\n` +
     `✅ *Contribution Received Successfully!*\n\n` +
     `Dear *${r.memberName}*,\n\n` +
     `Thank you for your contribution of *₹${formattedAmt}* towards Ganesh Chaturthi Utsav 2026–27 for the month of *${r.month}*.\n\n` +
     `📎 Your official contribution receipt is attached below for your reference.\n\n` +
+    pdfLinkLine +
     `🌐 https://srivinayakayuvasena.vercel.app/\n\n` +
     `🙏 _Together in Devotion. United in Celebration._\n\n` +
     `*Sri Vinayaka Yuvasena | Utsav Committee*`;
@@ -6573,7 +6617,9 @@ async function sendActiveReceiptWhatsApp() {
   } catch (e) {}
 
   const encoded = encodeURIComponent(msgText);
-  const url = cleanPhone.length === 10 ? `https://wa.me/91${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  const url = cleanPhone.length === 10
+    ? `https://api.whatsapp.com/send?phone=91${cleanPhone}&text=${encoded}`
+    : `https://api.whatsapp.com/send?text=${encoded}`;
   window.open(url, '_blank');
 }
 

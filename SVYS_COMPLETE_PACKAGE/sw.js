@@ -1,4 +1,5 @@
-const CACHE_NAME = 'svys-cache-v29';
+const CACHE_NAME = 'svys-cache-v31';
+const MEDIA_CACHE_NAME = 'svys-gallery-media-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -45,6 +46,27 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   const url = new URL(req.url);
+
+  // Cache Drive thumbnails & direct media for smooth zero-buffer playback
+  if (req.method === 'GET' && !req.headers.get('range') && (
+    (url.hostname === 'drive.google.com' && (url.pathname.startsWith('/thumbnail') || url.pathname.startsWith('/uc'))) ||
+    url.hostname === 'lh3.googleusercontent.com'
+  )) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE_NAME).then(cache =>
+        cache.match(req).then(cached => {
+          if (cached) return cached;
+          return fetch(req).then(netRes => {
+            if (netRes && (netRes.status === 200 || netRes.type === 'opaque')) {
+              cache.put(req, netRes.clone());
+            }
+            return netRes;
+          });
+        })
+      )
+    );
+    return;
+  }
 
   // Network-only for live Apps Script and Firebase APIs
   if (url.origin.includes('google') || url.origin.includes('firebase') || req.method !== 'GET') {
